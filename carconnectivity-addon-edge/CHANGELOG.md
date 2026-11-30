@@ -1,3 +1,12 @@
+## 0.8.49
+
+
+### 🛠️ Fixes & Updates
+
+- **hassio-addons/base** → [21.1.0](https://github.com/hassio-addons/addon-base/releases/tag/v21.1.0)
+
+ --- 
+
 ## 0.8.48
 
 
