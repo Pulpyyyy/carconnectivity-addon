@@ -1,3 +1,12 @@
+## 0.8.50
+
+
+### 🛠️ Fixes & Updates
+
+- **CarConnectivity-connector-vw-eu-data-act** → v0.3.6b1
+
+ --- 
+
 ## 0.8.49
 
 
