@@ -122,7 +122,7 @@ Ten konektor **tylko do odczytu** zastępuje konektory Seat / Cupra / Volkswagen
 
 > ⚠️ **Konfiguracja obowiązkowa, zrób to najpierw, w przeciwnym razie nic nie zadziała.** Ten konektor jedynie *pobiera* zestawy danych, które generuje portal EU Data Act; nigdy nie tworzy ich za Ciebie. Jeśli pominiesz ten krok, dodatek połączy się, ale **nie otrzyma żadnych danych**, co może wyglądać dokładnie tak, jakby Twoje poświadczenia były odrzucane. Musisz jednorazowo zarejestrować się w portalu i włączyć stałe dostarczanie danych:
 >
-> 1. Otwórz **[eu-data-act.drivesomethinggreater.com](https://eu-data-act.drivesomethinggreater.com/)** i kliknij **Log in**. Wybierz swoją markę (Volkswagen, SEAT, Cupra, ...) i zaloguj się **tym samym kontem**, którego używasz w oficjalnej aplikacji marki.
+> 1. Otwórz **[eu-data-act.vwgroup-datahub.com](https://eu-data-act.vwgroup-datahub.com/)** i kliknij **Log in**. Wybierz swoją markę (Volkswagen, SEAT, Cupra, ...) i zaloguj się **tym samym kontem**, którego używasz w oficjalnej aplikacji marki.
 > 2. Wybierz swój pojazd i autoryzuj dostęp do niego dla **My Data Portal**.
 > 3. Kliknij **Request customised data** (wyświetlane także jako *Get customised data*) i skonfiguruj:
 >    - **wszystkie klastry danych**,

@@ -120,7 +120,7 @@ This **read-only** connector replaces the Seat / Cupra / Volkswagen (Europe) con
 
 > ⚠️ **Mandatory setup, do this first or it will not work.** This connector only *downloads* the datasets that the EU Data Act portal produces; it never creates them for you. If you skip this step the add-on connects but **receives no data**, which can look exactly like your credentials are being rejected. You must register on the portal and enable a permanent data delivery once:
 >
-> 1. Open **[eu-data-act.drivesomethinggreater.com](https://eu-data-act.drivesomethinggreater.com/)** and click **Log in**. Choose your brand (Volkswagen, SEAT, Cupra, ...) and sign in with the **same account** you use in the official brand app.
+> 1. Open **[eu-data-act.vwgroup-datahub.com](https://eu-data-act.vwgroup-datahub.com/)** and click **Log in**. Choose your brand (Volkswagen, SEAT, Cupra, ...) and sign in with the **same account** you use in the official brand app.
 > 2. Select your vehicle and authorize **My Data Portal** to access it.
 > 3. Click **Request customised data** (also shown as *Get customised data*) and configure:
 >    - **all data clusters**,
@@ -130,6 +130,10 @@ This **read-only** connector replaces the Seat / Cupra / Volkswagen (Europe) con
 > 4. Submit, then **be patient**. The first datasets can take **several hours, sometimes more than 24 hours**, to appear. After that a new ZIP file is published roughly every 15 minutes and the add-on picks it up automatically.
 >
 > You can check progress anytime by logging back into the portal and looking at the vehicle's data delivery list. As long as no continuous request is active and producing files, the connector has nothing to read.
+
+> ℹ️ **EU Data Act 2.0.0 (planned for 14 December 2026).**
+> - **Sign-in change:** VW announced a change to its sign-in ("Identity Kit") without technical details. If the log then shows `The EU Data Act sign-in page was not recognised` (or, with older versions, `Could not parse the sign-in form` or `Login did not complete`), your email and password are most likely fine: do not change them. The last known values are kept, the connector tries again with a growing delay (30 to 60 minutes in that case), and an add-on update will follow the new sign-in. You can help by opening an issue on the connector with the `Anonymized login trace` printed in the log: it holds field names only, never values or credentials.
+> - **More data for single-user vehicles:** vehicles with one main user and no additional users get more continuous data, but only on a new request. To get it, end your continuous data request on the portal after the release and create a new one with the same settings as above. The add-on picks up the new request on its own.
 
 Full details and limitations: [CarConnectivity-connector-vw-eu-data-act](https://github.com/mikrohard/CarConnectivity-connector-vw-eu-data-act).
 

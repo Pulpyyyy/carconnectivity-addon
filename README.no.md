@@ -122,7 +122,7 @@ Denne **skrivebeskyttede** koblingen erstatter koblingene Seat / Cupra / Volkswa
 
 > ⚠️ **Obligatorisk oppsett, gjør dette først, ellers fungerer det ikke.** Denne koblingen bare *laster ned* datasettene som EU Data Act-portalen produserer; den oppretter dem aldri for deg. Hvis du hopper over dette steget, kobler tillegget seg til, men **mottar ingen data**, noe som kan se ut nøyaktig som om påloggingsinformasjonen din blir avvist. Du må registrere deg på portalen og aktivere en permanent datautlevering én gang:
 >
-> 1. Åpne **[eu-data-act.drivesomethinggreater.com](https://eu-data-act.drivesomethinggreater.com/)** og klikk på **Log in**. Velg merket ditt (Volkswagen, SEAT, Cupra, ...) og logg inn med **samme konto** som du bruker i den offisielle merkeappen.
+> 1. Åpne **[eu-data-act.vwgroup-datahub.com](https://eu-data-act.vwgroup-datahub.com/)** og klikk på **Log in**. Velg merket ditt (Volkswagen, SEAT, Cupra, ...) og logg inn med **samme konto** som du bruker i den offisielle merkeappen.
 > 2. Velg kjøretøyet ditt og gi **My Data Portal** tilgang til det.
 > 3. Klikk på **Request customised data** (vises også som *Get customised data*) og konfigurer:
 >    - **alle dataklynger**,

@@ -122,7 +122,7 @@ Deze **alleen-lezen** connector vervangt de connectoren Seat / Cupra / Volkswage
 
 > ⚠️ **Verplichte instelling, doe dit eerst, anders werkt het niet.** Deze connector *downloadt* alleen de datasets die het EU Data Act-portaal produceert; hij maakt ze nooit voor u aan. Als u deze stap overslaat, maakt de add-on wel verbinding maar **ontvangt hij geen gegevens**, wat er precies uit kan zien alsof uw inloggegevens worden geweigerd. U moet zich eenmalig op het portaal registreren en een permanente gegevenslevering inschakelen:
 >
-> 1. Open **[eu-data-act.drivesomethinggreater.com](https://eu-data-act.drivesomethinggreater.com/)** en klik op **Log in**. Kies uw merk (Volkswagen, SEAT, Cupra, ...) en meld u aan met **hetzelfde account** dat u in de officiële app van uw merk gebruikt.
+> 1. Open **[eu-data-act.vwgroup-datahub.com](https://eu-data-act.vwgroup-datahub.com/)** en klik op **Log in**. Kies uw merk (Volkswagen, SEAT, Cupra, ...) en meld u aan met **hetzelfde account** dat u in de officiële app van uw merk gebruikt.
 > 2. Selecteer uw voertuig en geef **My Data Portal** toestemming voor toegang.
 > 3. Klik op **Request customised data** (ook weergegeven als *Get customised data*) en stel in:
 >    - **alle dataclusters**,
