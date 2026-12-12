@@ -1,3 +1,13 @@
+## 0.8.54
+
+
+### 🛠️ Fixes & Updates
+
+- **CarConnectivity-connector-vw-eu-data-act** → v0.3.7b2
+- ✅ **EU Data Act: clear message when consent pages block the login** (connector v0.3.7b2, mikrohard/CarConnectivity-connector-vw-eu-data-act#76). Since 12 December 2026, VW can show several "Keep up to date" consent pages after the sign-in (seen on SEAT and CUPRA accounts). When several are queued, VW refuses to let the connector skip them, and the log used to say `VW identity service unavailable … will retry`, which never fixed itself. It now says to sign in once in a browser at the portal and answer the questions ("Not now" is enough). At startup, the log also shows a short notice about EU Data Act 2.0.0 (planned for 14 December 2026): a login that fails around that date is most likely VW's sign-in change, not your password. Full connector notes: <https://github.com/mikrohard/CarConnectivity-connector-vw-eu-data-act/releases/tag/v0.3.7b2>
+
+ --- 
+
 ## 0.8.53
 
 
