@@ -133,9 +133,9 @@ This **read-only** connector replaces the Seat / Cupra / Volkswagen (Europe) con
 >
 > You can check progress anytime by logging back into the portal and looking at the vehicle's data delivery list. As long as no continuous request is active and producing files, the connector has nothing to read.
 
-> ℹ️ **EU Data Act 2.0.0 (planned for 14 December 2026).**
-> - **Sign-in change:** VW announced a change to its sign-in ("Identity Kit") without technical details. If the log then shows `The EU Data Act sign-in page was not recognised` (or, with older versions, `Could not parse the sign-in form` or `Login did not complete`), your email and password are most likely fine: do not change them. The last known values are kept, the connector tries again with a growing delay (30 to 60 minutes in that case), and an add-on update will follow the new sign-in. You can help by opening an issue on the connector with the `Anonymized login trace` printed in the log: it holds field names only, never values or credentials.
-> - **More data for single-user vehicles:** vehicles with one main user and no additional users get more continuous data, but only on a new request. To get it, end your continuous data request on the portal after the release and create a new one with the same settings as above. The add-on picks up the new request on its own.
+> ℹ️ **EU Data Act 2.0.0 (live since 17 December 2026).**
+> - **Sign-in change:** VW is moving brands one at a time to a new sign-in service (Audi, Škoda and Bentley first). The add-on starts the sign-in through the portal, which picks the service for your brand, so a later move needs no update. If the log still shows `The EU Data Act sign-in page was not recognised`, your email and password are most likely fine: do not change them. The last known values are kept, the connector tries again with a growing delay (30 to 60 minutes in that case), and an add-on update will follow. You can help by opening an issue on the connector with the `Anonymized login trace` printed in the log: it holds field names only, never values or credentials.
+> - **More data for single-user vehicles:** vehicles with one main user and no additional users get more continuous data, but only on a new request. To get it, end your continuous data request on the portal and create a new one with the same settings as above. The add-on picks up the new request on its own.
 
 Full details and limitations: [CarConnectivity-connector-vw-eu-data-act](https://github.com/mikrohard/CarConnectivity-connector-vw-eu-data-act).
 
