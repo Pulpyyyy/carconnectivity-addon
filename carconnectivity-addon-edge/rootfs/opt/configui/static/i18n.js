@@ -591,14 +591,14 @@ function applyI18n(root) {
 }
 
 // EU Data Act read-only warning (shown in the top bar when that source is used).
-I18N.en.eu_warning = "EU Data Act is read-only: features available before are no longer possible (location, remote control, vehicle images, …).";
-I18N.fr.eu_warning = "EU Data Act est en lecture seule: des fonctions disponibles auparavant ne sont plus possibles (localisation, contrôle à distance, images du véhicule, …).";
-I18N.de.eu_warning = "EU Data Act ist schreibgeschützt: zuvor verfügbare Funktionen sind nicht mehr möglich (Standort, Fernsteuerung, Fahrzeugbilder, …).";
-I18N.it.eu_warning = "EU Data Act è di sola lettura: funzioni prima disponibili non sono più possibili (posizione, controllo remoto, immagini del veicolo, …).";
-I18N.es.eu_warning = "EU Data Act es de solo lectura: funciones antes disponibles ya no son posibles (ubicación, control remoto, imágenes del vehículo, …).";
-I18N.pl.eu_warning = "EU Data Act działa tylko do odczytu: funkcje dostępne wcześniej nie są już możliwe (lokalizacja, zdalne sterowanie, zdjęcia pojazdu, …).";
-I18N.pt.eu_warning = "EU Data Act é só de leitura: funções antes disponíveis já não são possíveis (localização, controlo remoto, imagens do veículo, …).";
-I18N.no.eu_warning = "EU Data Act er skrivebeskyttet: funksjoner som var tilgjengelige før, er ikke lenger mulige (posisjon, fjernstyring, kjøretøybilder, …).";
+I18N.en.eu_warning = "EU Data Act is read-only: remote control and vehicle images are no longer possible, and the location only comes for vehicles with a single user.";
+I18N.fr.eu_warning = "EU Data Act est en lecture seule : le contrôle à distance et les images du véhicule ne sont plus possibles, et la localisation n'est fournie que pour les véhicules à utilisateur unique.";
+I18N.de.eu_warning = "EU Data Act ist schreibgeschützt: Fernsteuerung und Fahrzeugbilder sind nicht mehr möglich, und der Standort wird nur für Fahrzeuge mit einem einzigen Nutzer geliefert.";
+I18N.it.eu_warning = "EU Data Act è di sola lettura: il controllo remoto e le immagini del veicolo non sono più possibili, e la posizione arriva solo per i veicoli con un solo utente.";
+I18N.es.eu_warning = "EU Data Act es de solo lectura: el control remoto y las imágenes del vehículo ya no son posibles, y la ubicación solo llega para vehículos con un único usuario.";
+I18N.pl.eu_warning = "EU Data Act działa tylko do odczytu: zdalne sterowanie i zdjęcia pojazdu nie są już możliwe, a lokalizacja jest dostępna tylko dla pojazdów z jednym użytkownikiem.";
+I18N.pt.eu_warning = "EU Data Act é só de leitura: o controlo remoto e as imagens do veículo já não são possíveis, e a localização só chega para veículos com um único utilizador.";
+I18N.no.eu_warning = "EU Data Act er skrivebeskyttet: fjernstyring og kjøretøybilder er ikke lenger mulig, og posisjonen leveres bare for kjøretøy med én bruker.";
 
 // Persistent "restart required" banner and its shortcut to the HA addon page
 // (where the Restart and Logs buttons live).
