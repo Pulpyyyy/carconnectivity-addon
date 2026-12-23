@@ -1,5 +1,5 @@
 name: "CarConnectivity Add-on Edge"
-version: 0.8.57
+version: 0.8.58
 slug: "carconnectivity-addon-edge"
 description: "⚠️EDGE VERSION⚠️ CarConnectivity Add-on Edge, may be unstable ! MQTT required. Includes the in-app configuration page and the read-only EU Data Act connector for Volkswagen, SEAT, Cupra and Bentley (optional for Skoda and Audi), which replaces the VW/SEAT/Cupra connectors blocked since May 2026."
 image: "docker.io/pulpyyyy/carconnectivity-addon-edge-{arch}"
