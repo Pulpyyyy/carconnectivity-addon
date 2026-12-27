@@ -6,6 +6,7 @@ VWNA=https://github.com/zackcornelius/CarConnectivity-connector-volkswagen-na.gi
 VWEUDATA=https://github.com/mikrohard/CarConnectivity-connector-vw-eu-data-act.git
 TRONITY=https://github.com/tillsteinbach/CarConnectivity-connector-tronity.git
 VOLVO=https://github.com/tillsteinbach/CarConnectivity-connector-volvo.git
+LUCID=https://github.com/epheterson/CarConnectivity-connector-lucid.git
 ABRP=https://github.com/tillsteinbach/CarConnectivity-plugin-abrp.git
 MQTT=https://github.com/tillsteinbach/CarConnectivity-plugin-mqtt.git
 MQTTHA=https://github.com/tillsteinbach/CarConnectivity-plugin-mqtt_homeassistant.git

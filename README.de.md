@@ -67,6 +67,7 @@ Klicken Sie auf **"+ Fahrzeug hinzufügen"** und wählen Sie Ihre Marke; fügen 
 - `Audi`
 - `Bentley` *(nur EU Data Act)*
 - `Cupra` *(nur EU Data Act: der Hersteller-Konnektor ist seit Mai 2026 gesperrt)*
+- `Lucid` *(nur Edge-Version)*
 - `Renault / Dacia`
 - `SEAT` *(nur EU Data Act: der Hersteller-Konnektor ist seit Mai 2026 gesperrt)*
 - `Škoda`
@@ -111,6 +112,12 @@ Für `Tronity`:
 - `Client ID` / `Client-Secret`: Ihre Tronity-API-Zugangsdaten.
 - `Intervall` *(optional, Sekunden)*: Aktualisierungsintervall.
 - `VIN` *(optional)*: Beschränkt das Konto auf ein Fahrzeug.
+
+Für `Lucid` *(nur Edge-Version)*:
+- `Refresh-Token`: damit meldet sich der Lucid-Connector an. Öffnen Sie **Refresh-Token mit meinem Lucid-Konto holen**, geben Sie E-Mail und Passwort Ihres Lucid-Kontos ein und klicken Sie auf **Token holen**: Das Add-on fragt Lucid einmal und füllt das Feld aus. Das Passwort wird nie gespeichert. Das Token wird in eine eigene Datei in `/addon_configs/1b1291d4_carconnectivity-addon-edge/lucid/` geschrieben, nie in `carconnectivity.json`. **Von allen Geräten abmelden** in der Lucid-App widerruft es: Holen Sie dann auf dieselbe Weise ein neues. Im Expertenmodus lassen Sie `refresh_token_file` auf eine eigene Datei an anderer Stelle in diesem Ordner zeigen, die `{"refresh_token": "…"}` enthält (in der Konfiguration als `/config/<name>.json`).
+- `Intervall` *(optional, Sekunden, mindestens 60)*, `Intervall während der Fahrt` *(optional, mindestens 15, nicht länger als `Intervall`)*, `Intervall im Ruhezustand` *(optional, von `Intervall` bis 900)*.
+- `Ausgeblendete VIN(s)` *(optional)*: Fahrzeuge des Kontos, die ausgelassen werden, durch Komma getrennt.
+- `Fernbefehle erlauben` *(standardmäßig aus)*: erlaubt Home Assistant, das Auto zu ver- und entriegeln, zu öffnen sowie Klima und Laden zu steuern. Nicht angehakt bleibt das Auto schreibgeschützt.
 
 #### Die Datenquelle `EU Data Act` (Seat, Cupra, Volkswagen Europa, Bentley; optional für Škoda und Audi)
 
