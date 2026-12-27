@@ -12,6 +12,7 @@ ARG VWEUDATA_VERSION
 ARG RENAULTDACIA_VERSION
 ARG TRONITY_VERSION
 ARG VOLVO_VERSION
+ARG LUCID_VERSION
 ARG ABRP_VERSION
 ARG MQTT_VERSION
 ARG MQTTHA_VERSION
@@ -33,6 +34,7 @@ RUN echo "ADDON_VERSION=v${BUILD_VERSION}" >> versions.txt && \
         carconnectivity-connector-vw-eu-data-act==${VWEUDATA_VERSION#v} \
         carconnectivity-connector-renaultdacia==${RENAULTDACIA_VERSION#v} \
         carconnectivity-connector-tronity==${TRONITY_VERSION#v} \
+        carconnectivity-connector-lucid==${LUCID_VERSION#v} \
         carconnectivity-plugin-abrp==${ABRP_VERSION#v} \
         carconnectivity-plugin-mqtt==${MQTT_VERSION#v} \
         "carconnectivity-plugin-webui @ git+https://github.com/Pulpyyyy/CarConnectivity-plugin-webui.git@dev" \
@@ -47,6 +49,7 @@ RUN echo "ADDON_VERSION=v${BUILD_VERSION}" >> versions.txt && \
     echo "RENAULTDACIA_VERSION=${RENAULTDACIA_VERSION}" >> versions.txt && \
     echo "TRONITY_VERSION=${TRONITY_VERSION}" >> versions.txt && \
     echo "VOLVO_VERSION=${VOLVO_VERSION}" >> versions.txt && \
+    echo "LUCID_VERSION=${LUCID_VERSION}" >> versions.txt && \
     echo "ABRP_VERSION=${ABRP_VERSION}" >> versions.txt && \
     echo "WEBUI_VERSION=${WEBUI_VERSION}" >> versions.txt && \
     echo "MQTT_VERSION=${MQTT_VERSION}" >> versions.txt && \

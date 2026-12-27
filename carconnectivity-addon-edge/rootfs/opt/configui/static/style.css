@@ -40,6 +40,15 @@ input, select { font:inherit; padding:8px; border:1px solid var(--field-line); b
 .grid input, .grid select { display:block; width:100%; margin-top:4px; }
 /* Source-specific note under the brand fields: full row of the grid. */
 .v-note { grid-column:1 / -1; margin:0; }
+/* A boolean brand field (Lucid remote commands): full row, box before its text. */
+.grid .v-check { grid-column:1 / -1; margin:0; }
+.grid .v-check input { display:inline-block; width:auto; margin:0; }
+/* Credential helper under the brand fields (Lucid: get the refresh token). */
+.v-helper { grid-column:1 / -1; }
+.v-helper summary { cursor:pointer; color:var(--accent); font-size:.9em; }
+.v-helper .grid { margin-top:8px; }
+.v-helper p { margin:6px 0 0; }
+.v-helper-status.ok { color:var(--ok); } .v-helper-status.err { color:var(--err); }
 .card { border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px;
   background:var(--card2); }
 .row-actions { display:flex; justify-content:space-between; align-items:center; margin-top:8px; }

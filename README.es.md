@@ -67,6 +67,7 @@ Haga clic en **"+ Agregar vehículo"** y elija su marca; agregue una tarjeta por
 - `Audi`
 - `Bentley` *(solo EU Data Act)*
 - `Cupra` *(solo EU Data Act: el conector del fabricante está bloqueado desde mayo de 2026)*
+- `Lucid` *(solo versión Edge)*
 - `Renault / Dacia`
 - `SEAT` *(solo EU Data Act: el conector del fabricante está bloqueado desde mayo de 2026)*
 - `Škoda`
@@ -111,6 +112,12 @@ Para `Tronity`:
 - `Client ID` / `Client secret`: sus credenciales de la API de Tronity.
 - `Interval` *(opcional, segundos)*: intervalo de actualización.
 - `VIN` *(opcional)*: limita la cuenta a un solo vehículo.
+
+Para `Lucid` *(solo versión Edge)*:
+- `Token de actualización`: con él inicia sesión el conector de Lucid. Abra **Obtener el token de actualización con mi cuenta de Lucid**, introduzca el correo y la contraseña de su cuenta de Lucid y pulse **Obtener el token**: el complemento consulta a Lucid una sola vez y rellena el campo. La contraseña nunca se guarda. El token se escribe en su propio archivo en `/addon_configs/1b1291d4_carconnectivity-addon-edge/lucid/`, nunca en `carconnectivity.json`. **Cerrar sesión en todos los dispositivos** en la app de Lucid lo revoca: obtenga uno nuevo de la misma forma. En modo Experto, haga que `refresh_token_file` apunte a un archivo propio en otro lugar de esa carpeta, con `{"refresh_token": "…"}` (escrito `/config/<nombre>.json` en la configuración).
+- `Intervalo` *(opcional, segundos, mínimo 60)*, `Intervalo en marcha` *(opcional, mínimo 15, no más largo que `Intervalo`)*, `Intervalo en reposo` *(opcional, de `Intervalo` hasta 900)*.
+- `VIN ocultos` *(opcional)*: vehículos de la cuenta que se omiten, separados por comas.
+- `Permitir comandos remotos` *(desactivado por defecto)*: permite a Home Assistant bloquear y desbloquear el coche, abrirlo y controlar la climatización y la carga. Déjelo sin marcar para mantener el coche en solo lectura.
 
 #### La fuente de datos `EU Data Act` (Seat, Cupra, Volkswagen Europa, Bentley; opcional para Škoda y Audi)
 
