@@ -1,3 +1,13 @@
+## 0.8.60
+
+
+### 🛠️ Fixes & Updates
+
+- **CarConnectivity-connector-lucid** → v0.5.1
+- ✅ **Lucid: choice of the Lucid server region** (connector v0.5.1). The Lucid card has a `Region` field (United States, Europe, Middle East, Saudi Arabia), preselected from your Home Assistant country. **Get the token** signs in on that region, since a token only works on the server it came from.
+
+ --- 
+
 ## 0.8.59
 
 
