@@ -67,6 +67,7 @@ Click **"+ Add vehicle"** and pick your brand; add one card per account. Support
 - `Audi`
 - `Bentley` *(EU Data Act only)*
 - `Cupra` *(EU Data Act only: the manufacturer connector is blocked since May 2026)*
+- `Lucid`
 - `Renault / Dacia`
 - `SEAT` *(EU Data Act only: the manufacturer connector is blocked since May 2026)*
 - `Škoda`
@@ -112,13 +113,20 @@ For `Tronity`:
 - `Interval` *(optional, seconds)*: Refresh interval.
 - `VIN` *(optional)*: Restrict the account to one vehicle.
 
+For `Lucid`:
+- `Region (Lucid server)`: the Lucid server your account is on (`United States`, `Europe`, `Middle East`, `Saudi Arabia`). It is preselected from your Home Assistant country. Pick it before getting the token: a token only works on the server it was obtained from.
+- `Refresh token`: what the Lucid connector signs in with. Open **Get the refresh token with my Lucid account**, enter your Lucid email and password, then click **Get the token**: the add-on asks Lucid once and fills the field. The password is never saved. The token is written to its own file in `/addon_configs/1b1291d4_carconnectivity-addon/lucid/`, never in `carconnectivity.json`. **Log out of all devices** in the Lucid app revokes it: get a new one the same way. In Expert Mode, point `refresh_token_file` to a file of your own elsewhere in that folder, holding `{"refresh_token": "…"}` (written `/config/<name>.json` in the config).
+- `Interval` *(optional, seconds, minimum 60)*, `Interval while driving` *(optional, minimum 15, not longer than `Interval`)*, `Interval while asleep` *(optional, from `Interval` up to 900)*.
+- `Hidden VIN(s)` *(optional)*: vehicles of the account to leave out, comma-separated.
+- `Allow remote commands` *(off by default)*: lets Home Assistant lock and unlock the car, open it, and control climate and charging. Leave it unticked to keep the car read-only.
+
 #### The `EU Data Act` data source (Seat, Cupra, Volkswagen Europe, Bentley; optional for Škoda and Audi)
 
 When a vehicle uses the EU Data Act data source, only two fields matter:
 - `Username`: the email of your brand account (Volkswagen ID, SEAT, Cupra, etc.).
 - `Password`: the password of that same brand account.
 
-This **read-only** connector replaces the Seat / Cupra / Volkswagen (Europe) connectors that have been blocked (`403`) since May 2026. It refreshes data about every 15 minutes and **cannot send remote commands, location or vehicle images** (a warning in the top bar reminds you of this whenever it is in use). The brand, refresh interval and OIDC locale (country/language) are set automatically: you only provide your credentials.
+This **read-only** connector replaces the Seat / Cupra / Volkswagen (Europe) connectors that have been blocked (`403`) since May 2026. It refreshes data about every 15 minutes, **cannot send remote commands or vehicle images**, and only gets the vehicle position for vehicles with a single user (see below). A warning in the top bar reminds you of this whenever it is in use. The brand, refresh interval and OIDC locale (country/language) are set automatically: you only provide your credentials.
 
 > ⚠️ **Mandatory setup, do this first or it will not work.** This connector only *downloads* the datasets that the EU Data Act portal produces; it never creates them for you. If you skip this step the add-on connects but **receives no data**, which can look exactly like your credentials are being rejected. You must register on the portal and enable a permanent data delivery once:
 >
@@ -135,7 +143,7 @@ This **read-only** connector replaces the Seat / Cupra / Volkswagen (Europe) con
 
 > ℹ️ **EU Data Act 2.0.0 (live since 17 December 2026).**
 > - **Sign-in change:** VW is moving brands one at a time to a new sign-in service (Audi, Škoda and Bentley first). The add-on starts the sign-in through the portal, which picks the service for your brand, so a later move needs no update. If the log still shows `The EU Data Act sign-in page was not recognised`, your email and password are most likely fine: do not change them. The last known values are kept, the connector tries again with a growing delay (30 to 60 minutes in that case), and an add-on update will follow. You can help by opening an issue on the connector with the `Anonymized login trace` printed in the log: it holds field names only, never values or credentials.
-> - **More data for single-user vehicles:** vehicles with one main user and no additional users get more continuous data, but only on a new request. To get it, end your continuous data request on the portal and create a new one with the same settings as above. The add-on picks up the new request on its own.
+> - **More data for single-user vehicles:** vehicles with one main user and no additional users get more continuous data, but only on a new request. To get it, end your continuous data request on the portal and create a new one with the same settings as above. The add-on picks up the new request on its own. With it, the vehicle appears on the Home Assistant map (its parking position for SEAT and CUPRA), and the `Vehicle State` entity switches between `parked` and `ignition_on`, so trips can be recorded.
 
 Full details and limitations: [CarConnectivity-connector-vw-eu-data-act](https://github.com/mikrohard/CarConnectivity-connector-vw-eu-data-act).
 
