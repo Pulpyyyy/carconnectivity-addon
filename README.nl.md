@@ -114,6 +114,7 @@ Voor `Tronity`:
 - `VIN` *(optioneel)*: Beperk het account tot één voertuig.
 
 Voor `Lucid` *(alleen Edge-versie)*:
+- `Region (Lucid server)`: de Lucid-server van uw account (`United States`, `Europe`, `Middle East`, `Saudi Arabia`). Deze wordt vooraf gekozen op basis van het land van Home Assistant. Kies hem voordat u het token ophaalt: een token werkt alleen op de server die het heeft uitgegeven.
 - `Refresh token`: hiermee meldt de Lucid-connector zich aan. Open **Get the refresh token with my Lucid account**, voer het e-mailadres en wachtwoord van uw Lucid-account in en klik op **Get the token**: de add-on vraagt het één keer aan Lucid en vult het veld in. Het wachtwoord wordt nooit opgeslagen. Het token wordt in een eigen bestand in `/addon_configs/1b1291d4_carconnectivity-addon-edge/lucid/` geschreven, nooit in `carconnectivity.json`. Afmelden op alle apparaten (**Log out of all devices**) in de Lucid-app trekt het in: haal dan op dezelfde manier een nieuw op. Laat in Expertmodus `refresh_token_file` verwijzen naar een eigen bestand elders in die map, met `{"refresh_token": "…"}` (in de configuratie als `/config/<naam>.json`).
 - `Interval` *(optioneel, seconden, minimaal 60)*, `Interval while driving` *(optioneel, minimaal 15, niet langer dan `Interval`)*, `Interval while asleep` *(optioneel, van `Interval` tot 900)*.
 - `Hidden VIN(s)` *(optioneel)*: voertuigen van het account die worden overgeslagen, gescheiden door komma's.

@@ -114,6 +114,7 @@ Dla `Tronity`:
 - `VIN` *(opcjonalne)*: Ogranicza konto do jednego pojazdu.
 
 Dla `Lucid` *(tylko wersja Edge)*:
+- `Region (serwer Lucid)`: serwer Lucid Twojego konta (`Stany Zjednoczone`, `Europa`, `Bliski Wschód`, `Arabia Saudyjska`). Jest wstępnie wybierany na podstawie kraju Home Assistant. Wybierz go przed pobraniem tokenu: token działa tylko na serwerze, który go wydał.
 - `Token odświeżania`: nim loguje się konektor Lucid. Otwórz **Pobierz token odświeżania za pomocą mojego konta Lucid**, podaj e-mail i hasło konta Lucid, a następnie kliknij **Pobierz token**: dodatek odpytuje Lucid jeden raz i wypełnia pole. Hasło nigdy nie jest zapisywane. Token jest zapisywany we własnym pliku w `/addon_configs/1b1291d4_carconnectivity-addon-edge/lucid/`, nigdy w `carconnectivity.json`. **Wyloguj ze wszystkich urządzeń** w aplikacji Lucid go unieważnia: pobierz wtedy nowy w ten sam sposób. W trybie eksperta wskaż w `refresh_token_file` własny plik w innym miejscu tego folderu, zawierający `{"refresh_token": "…"}` (w konfiguracji jako `/config/<nazwa>.json`).
 - `Interwał` *(opcjonalnie, sekundy, minimum 60)*, `Interwał podczas jazdy` *(opcjonalnie, minimum 15, nie dłuższy niż `Interwał`)*, `Interwał w uśpieniu` *(opcjonalnie, od `Interwał` do 900)*.
 - `Ukryte VIN-y` *(opcjonalnie)*: pojazdy konta do pominięcia, rozdzielone przecinkami.
