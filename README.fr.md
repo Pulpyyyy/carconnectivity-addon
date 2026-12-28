@@ -67,7 +67,7 @@ Cliquez sur **« + Ajouter un véhicule »** et choisissez votre marque ; ajoute
 - `Audi`
 - `Bentley` *(EU Data Act uniquement)*
 - `Cupra` *(EU Data Act uniquement : le connecteur constructeur est bloqué depuis mai 2026)*
-- `Lucid` *(version Edge uniquement)*
+- `Lucid`
 - `Renault / Dacia`
 - `SEAT` *(EU Data Act uniquement : le connecteur constructeur est bloqué depuis mai 2026)*
 - `Škoda`
@@ -113,9 +113,9 @@ Pour `Tronity` :
 - `Interval` *(facultatif, secondes)* : intervalle de rafraîchissement.
 - `VIN` *(facultatif)* : restreint le compte à un seul véhicule.
 
-Pour `Lucid` *(version Edge uniquement)* :
+Pour `Lucid` :
 - `Région (serveur Lucid)` : le serveur Lucid de votre compte (`États-Unis`, `Europe`, `Moyen-Orient`, `Arabie saoudite`). Elle est présélectionnée d'après le pays de Home Assistant. Choisissez-la avant d'obtenir le jeton : un jeton ne fonctionne que sur le serveur qui l'a délivré.
-- `Jeton de rafraîchissement` : ce avec quoi le connecteur Lucid se connecte. Ouvrez **Obtenir le jeton avec mon compte Lucid**, saisissez l'e-mail et le mot de passe de votre compte Lucid, puis cliquez sur **Obtenir le jeton** : l'add-on interroge Lucid une seule fois et remplit le champ. Le mot de passe n'est jamais enregistré. Le jeton est écrit dans son propre fichier, dans `/addon_configs/1b1291d4_carconnectivity-addon-edge/lucid/`, jamais dans `carconnectivity.json`. **Se déconnecter de tous les appareils** dans l'app Lucid le révoque : obtenez-en un nouveau de la même façon. En mode Expert, faites pointer `refresh_token_file` vers votre propre fichier, ailleurs dans ce dossier, contenant `{"refresh_token": "…"}` (noté `/config/<nom>.json` dans la configuration).
+- `Jeton de rafraîchissement` : ce avec quoi le connecteur Lucid se connecte. Ouvrez **Obtenir le jeton avec mon compte Lucid**, saisissez l'e-mail et le mot de passe de votre compte Lucid, puis cliquez sur **Obtenir le jeton** : l'add-on interroge Lucid une seule fois et remplit le champ. Le mot de passe n'est jamais enregistré. Le jeton est écrit dans son propre fichier, dans `/addon_configs/1b1291d4_carconnectivity-addon/lucid/`, jamais dans `carconnectivity.json`. **Se déconnecter de tous les appareils** dans l'app Lucid le révoque : obtenez-en un nouveau de la même façon. En mode Expert, faites pointer `refresh_token_file` vers votre propre fichier, ailleurs dans ce dossier, contenant `{"refresh_token": "…"}` (noté `/config/<nom>.json` dans la configuration).
 - `Intervalle` *(facultatif, secondes, minimum 60)*, `Intervalle en roulant` *(facultatif, minimum 15, pas plus long que `Intervalle`)*, `Intervalle en veille` *(facultatif, de `Intervalle` jusqu'à 900)*.
 - `VIN masqués` *(facultatif)* : véhicules du compte à ignorer, séparés par des virgules.
 - `Autoriser les commandes à distance` *(désactivé par défaut)* : permet à Home Assistant de verrouiller et déverrouiller la voiture, de l'ouvrir, et de piloter la climatisation et la charge. Laissez décoché pour garder la voiture en lecture seule.
