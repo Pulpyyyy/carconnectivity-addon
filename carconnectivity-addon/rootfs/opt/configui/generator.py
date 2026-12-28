@@ -8,7 +8,10 @@ preserved verbatim (passthrough).
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import os
+import posixpath
 from typing import Any
 
 from const import (DEFAULT_MQTT_BROKER, DEFAULT_MQTT_PORT, KINDS,
@@ -26,12 +29,79 @@ _MANAGED_PLUGINS = {"mqtt", "mqtt_homeassistant", "webui", "abrp"}
 
 
 def _field_value(field: dict, raw: Any) -> Any:
-    if field.get("type") == "number":
+    typ = field.get("type")
+    if typ == "number":
         try:
             return int(raw)
         except (TypeError, ValueError):
             return raw
+    if typ == "checkbox":
+        # Connectors that gate remote control on it (Lucid) refuse anything but a
+        # JSON boolean: the string "false" would read as yes.
+        if isinstance(raw, bool):
+            return raw
+        return str(raw).strip().lower() in ("true", "1", "on", "yes")
+    if typ == "list":
+        items = raw if isinstance(raw, list) else str(raw).split(",")
+        return [str(s).strip() for s in items if str(s).strip()]
+    if typ == "select":
+        value = str(raw).strip().lower()
+        if value not in {o["value"] for o in field.get("options") or []}:
+            raise ValueError(f'{field["label"]}: unknown value "{raw}"')
+        return value
     return raw
+
+
+def _token_path(token_file: dict, token: str) -> str:
+    """Where the page writes a token file. Named after a hash of the token, so the
+    path stays the same across saves and reorders, and changes with the token."""
+    digest = hashlib.sha256(token.encode("utf-8")).hexdigest()[:16]
+    return posixpath.join(token_file["dir"], f"{digest}.json")
+
+
+def secret_files(state: dict[str, Any]) -> dict[str, dict[str, str]]:
+    """Token files the saved config points at: {path: JSON content}. The token
+    itself never goes into carconnectivity.json (only the file path does)."""
+    files: dict[str, dict[str, str]] = {}
+    for acc in state.get("accounts") or []:
+        kind = KINDS.get(acc.get("brand")) or {}
+        tf = kind.get("token_file")
+        token = str(acc.get(tf["field"]) or "").strip() if tf else ""
+        if token:
+            files[_token_path(tf, token)] = {tf["json_key"]: token}
+    return files
+
+
+def token_dirs() -> set[str]:
+    """Folders the page owns for token files (stale files there are removed)."""
+    return {k["token_file"]["dir"] for k in KINDS.values() if k.get("token_file")}
+
+
+def _read_token(path: Any, json_key: str) -> str | None:
+    if not isinstance(path, str) or not path:
+        return None
+    try:
+        with open(os.path.expanduser(path), "r", encoding="utf-8") as fh:
+            token = json.load(fh).get(json_key)
+    except (OSError, ValueError, AttributeError):
+        return None
+    return token if isinstance(token, str) and token else None
+
+
+def _check_lucid(config: dict[str, Any]) -> None:
+    """The Lucid connector's cross-field rules, refused at save time instead of
+    at the add-on's startup: driving <= interval <= sleep."""
+    interval = config.get("interval", 60)
+    driving, sleep = config.get("driving_interval"), config.get("sleep_interval")
+    if not isinstance(interval, int):
+        return
+    if isinstance(driving, int) and driving > interval:
+        raise ValueError("Interval while driving must not be longer than Interval")
+    if isinstance(sleep, int) and sleep < interval:
+        raise ValueError("Interval while asleep must not be shorter than Interval")
+
+
+_KIND_CHECKS = {"lucid": _check_lucid}
 
 
 def build_connector(account: dict[str, Any], api_log_level: str = _DEFAULT_API_LOG) -> dict[str, Any]:
@@ -56,7 +126,18 @@ def build_connector(account: dict[str, Any], api_log_level: str = _DEFAULT_API_L
             # addon's startup, so refuse it at save time instead.
             if f.get("min") is not None and isinstance(v, int) and v < f["min"]:
                 raise ValueError(f'{f["label"]} must be at least {f["min"]}')
+            if f.get("max") is not None and isinstance(v, int) and v > f["max"]:
+                raise ValueError(f'{f["label"]} must be at most {f["max"]}')
+            if v == []:
+                continue
             config[f["key"]] = v
+    if kind_key in _KIND_CHECKS:
+        _KIND_CHECKS[kind_key](config)
+    # A token read from a file (Lucid): the config only carries the file path,
+    # the file itself is written on save (see secret_files).
+    tf = kind.get("token_file")
+    if tf and tf["field"] in config:
+        config[tf["config_key"]] = _token_path(tf, str(config.pop(tf["field"])).strip())
     # Optional per-account level overrides; absent means "inherit the globals"
     # (log_level is then simply not written, api_log_level gets the global).
     if account.get("log_level"):
@@ -194,6 +275,13 @@ def parse_config(config: dict[str, Any]) -> dict[str, Any]:
             if v not in (None, ""):
                 # The UI edits vins as one comma-separated text field.
                 acc[f["key"]] = ", ".join(v) if isinstance(v, list) else v
+        # Token kept in a file (Lucid): read it back so the form shows it and the
+        # next save rewrites the file under the page's own folder.
+        tf = KINDS[kind_key].get("token_file")
+        if tf and not acc.get(tf["field"]):
+            token = _read_token(cfg.get(tf["config_key"]), tf["json_key"])
+            if token:
+                acc[tf["field"]] = token
         if cfg.get("log_level"):
             acc["log_level"] = cfg["log_level"]
         account_api.append((acc, cfg.get("api_log_level")))

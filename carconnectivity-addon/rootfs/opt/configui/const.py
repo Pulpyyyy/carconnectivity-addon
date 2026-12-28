@@ -3,7 +3,8 @@
 The page is data-driven: each kind (a selectable brand/source) declares the
 fields its connector needs, so one vehicle card adapts to the chosen brand —
 VAG (login + S-PIN), Volvo (API keys/tokens), Renault/Dacia (login + locale),
-Tronity (client id/secret). Adding a connector = adding a KINDS entry.
+Tronity (client id/secret), Lucid (refresh token written to a file). Adding a
+connector = adding a KINDS entry.
 """
 from __future__ import annotations
 
@@ -27,10 +28,25 @@ SOURCE_LABELS = {
 }
 
 
-def _f(key, label, secret=False, optional=False, typ="text", minimum=None):
+# Lucid reads its refresh token from a JSON file, never from the config itself.
+# The page writes one file per token here (see generator.secret_files).
+LUCID_TOKEN_DIR = "/config/lucid"
+
+
+def _f(key, label, secret=False, optional=False, typ="text", minimum=None, maximum=None,
+       options=None, default=None):
+    """One form field. typ: text, number, list (comma-separated in the form, a
+    JSON list in the config), checkbox (a JSON boolean) or select (one of
+    `options`, a list of (value, label); `default` is preselected)."""
     f = {"key": key, "label": label, "secret": secret, "optional": optional, "type": typ}
     if minimum is not None:
         f["min"] = minimum
+    if maximum is not None:
+        f["max"] = maximum
+    if options is not None:
+        f["options"] = [{"value": v, "label": lbl} for v, lbl in options]
+    if default is not None:
+        f["default"] = default
     return f
 
 
@@ -69,6 +85,46 @@ _TRONITY_FIELDS = [
     _f("interval", "Interval (s)", optional=True, typ="number"),
     _f("vin", "VIN", optional=True),
 ]
+# Lucid connector: authenticates with a long-lived refresh token (it does not
+# rotate) that the connector reads from `refresh_token_file`. The page keeps the
+# token as a secret field and writes the file itself; the account password is
+# only used once, by the "get the token" button, and never stored. Intervals
+# follow the connector's own bounds (driving <= interval <= sleep <= 900 s).
+# `commands` must be a real boolean: off keeps the car read-only.
+# `region` (connector >= 0.5.1) picks Lucid's server: an account lives on one
+# of them, and a token minted on one is refused by the others, so the "get the
+# token" helper signs in on the region selected on the card.
+LUCID_REGIONS = (("us", "United States"), ("eu", "Europe"), ("me", "Middle East"), ("sa", "Saudi Arabia"))
+# Preselected region from the Home Assistant country (HA_COUNTRY, ISO 3166
+# alpha-2, lower case): only a starting point on a new card, the user can
+# change it, and a saved value always wins.
+_LUCID_EU_COUNTRIES = frozenset(
+    "at be bg hr cy cz dk ee fi fr de gr hu ie it lv lt lu mt nl pl pt ro sk si es se "  # EU
+    "is li no ch gb ad mc sm va al ba me mk rs md ua xk".split())  # rest of Europe
+_LUCID_ME_COUNTRIES = frozenset("ae qa kw bh om".split())
+
+
+def lucid_region_for_country(country: str | None) -> str:
+    """Lucid server preselected for a Home Assistant country (default us)."""
+    country = (country or "").strip().lower()
+    if country in _LUCID_EU_COUNTRIES:
+        return "eu"
+    if country == "sa":
+        return "sa"
+    if country in _LUCID_ME_COUNTRIES:
+        return "me"
+    return "us"
+
+
+_LUCID_FIELDS = [
+    _f("region", "Region (Lucid server)", optional=True, typ="select", options=LUCID_REGIONS, default="us"),
+    _f("refresh_token", "Refresh token", secret=True),
+    _f("interval", "Interval (s)", optional=True, typ="number", minimum=60),
+    _f("driving_interval", "Interval while driving (s)", optional=True, typ="number", minimum=15),
+    _f("sleep_interval", "Interval while asleep (s)", optional=True, typ="number", minimum=60, maximum=900),
+    _f("hide_vins", "Hidden VIN(s), comma-separated", optional=True, typ="list"),
+    _f("commands", "Allow remote commands (lock, unlock, climate, charging…)", optional=True, typ="checkbox"),
+]
 
 # Each kind = one entry in the brand dropdown.
 # VAG kinds carry `sources` (+ eu_brand / manufacturer_connector); others a fixed
@@ -86,6 +142,12 @@ KINDS: dict[str, dict] = {
     "volvo":         {"label": "Volvo", "connector": "volvo", "fields": _VOLVO_FIELDS},
     "renaultdacia":  {"label": "Renault / Dacia", "sources": [SOURCE_MANUFACTURER], "manufacturer_connector": "renaultdacia", "fields": _RENAULT_FIELDS},
     "tronity":       {"label": "Tronity", "connector": "tronity", "fields": _TRONITY_FIELDS},
+    # token_file: the secret field the generator moves out of the config into a
+    # JSON file, and the config key that then points at that file.
+    "lucid":         {"label": "Lucid", "connector": "lucid", "fields": _LUCID_FIELDS, "note": "lucid_note",
+                      "token_helper": "lucid",
+                      "token_file": {"field": "refresh_token", "config_key": "refresh_token_file",
+                                     "json_key": "refresh_token", "dir": LUCID_TOKEN_DIR}},
 }
 
 _AUTO_PREFERENCE = (SOURCE_MANUFACTURER, SOURCE_EU_DATA_ACT)
@@ -101,15 +163,27 @@ def fields_for(kind_key: str, source: str | None) -> list[dict]:
     return k["fields"]
 
 
-def kind_catalog() -> list[dict]:
-    """Kind metadata for the UI: value, label, fields, and (if any) source choice."""
+# Field defaults that depend on the Home Assistant country: (kind, field) -> fn.
+_COUNTRY_DEFAULTS = {("lucid", "region"): lucid_region_for_country}
+
+
+def _fields_for_country(kind_key: str, fields: list[dict], country: str | None) -> list[dict]:
+    if not country:
+        return fields
+    return [dict(f, default=_COUNTRY_DEFAULTS[(kind_key, f["key"])](country))
+            if (kind_key, f["key"]) in _COUNTRY_DEFAULTS else f for f in fields]
+
+
+def kind_catalog(country: str | None = None) -> list[dict]:
+    """Kind metadata for the UI: value, label, fields, and (if any) source choice.
+    `country` (the Home Assistant one) sets country-dependent field defaults."""
     out = []
     for key, k in sorted(KINDS.items(), key=lambda kv: kv[1]["label"]):
         sources = k.get("sources") or []
         entry = {
             "value": key,
             "label": k["label"],
-            "fields": k["fields"],
+            "fields": _fields_for_country(key, k["fields"], country),
             "sources": [{"value": s, "label": SOURCE_LABELS[s]} for s in sources],
             "has_choice": len(sources) > 1,
         }
@@ -118,6 +192,11 @@ def kind_catalog() -> list[dict]:
             # i18n key for a note shown under the manufacturer-source fields.
             if k.get("manufacturer_note"):
                 entry["manufacturer_note"] = k["manufacturer_note"]
+        # i18n key for a note under the fields of a fixed-connector kind (Lucid),
+        # and the page's helper that fetches a credential for it.
+        for extra in ("note", "token_helper"):
+            if k.get(extra):
+                entry[extra] = k[extra]
         if len(sources) > 1:
             # What "Automatic" resolves to, so the UI can show the right fields.
             entry["auto_source"] = resolve_source(key, SOURCE_AUTO)

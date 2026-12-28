@@ -591,14 +591,14 @@ function applyI18n(root) {
 }
 
 // EU Data Act read-only warning (shown in the top bar when that source is used).
-I18N.en.eu_warning = "EU Data Act is read-only: features available before are no longer possible (location, remote control, vehicle images, …).";
-I18N.fr.eu_warning = "EU Data Act est en lecture seule: des fonctions disponibles auparavant ne sont plus possibles (localisation, contrôle à distance, images du véhicule, …).";
-I18N.de.eu_warning = "EU Data Act ist schreibgeschützt: zuvor verfügbare Funktionen sind nicht mehr möglich (Standort, Fernsteuerung, Fahrzeugbilder, …).";
-I18N.it.eu_warning = "EU Data Act è di sola lettura: funzioni prima disponibili non sono più possibili (posizione, controllo remoto, immagini del veicolo, …).";
-I18N.es.eu_warning = "EU Data Act es de solo lectura: funciones antes disponibles ya no son posibles (ubicación, control remoto, imágenes del vehículo, …).";
-I18N.pl.eu_warning = "EU Data Act działa tylko do odczytu: funkcje dostępne wcześniej nie są już możliwe (lokalizacja, zdalne sterowanie, zdjęcia pojazdu, …).";
-I18N.pt.eu_warning = "EU Data Act é só de leitura: funções antes disponíveis já não são possíveis (localização, controlo remoto, imagens do veículo, …).";
-I18N.no.eu_warning = "EU Data Act er skrivebeskyttet: funksjoner som var tilgjengelige før, er ikke lenger mulige (posisjon, fjernstyring, kjøretøybilder, …).";
+I18N.en.eu_warning = "EU Data Act is read-only: remote control and vehicle images are no longer possible, and the location only comes for vehicles with a single user.";
+I18N.fr.eu_warning = "EU Data Act est en lecture seule : le contrôle à distance et les images du véhicule ne sont plus possibles, et la localisation n'est fournie que pour les véhicules à utilisateur unique.";
+I18N.de.eu_warning = "EU Data Act ist schreibgeschützt: Fernsteuerung und Fahrzeugbilder sind nicht mehr möglich, und der Standort wird nur für Fahrzeuge mit einem einzigen Nutzer geliefert.";
+I18N.it.eu_warning = "EU Data Act è di sola lettura: il controllo remoto e le immagini del veicolo non sono più possibili, e la posizione arriva solo per i veicoli con un solo utente.";
+I18N.es.eu_warning = "EU Data Act es de solo lectura: el control remoto y las imágenes del vehículo ya no son posibles, y la ubicación solo llega para vehículos con un único usuario.";
+I18N.pl.eu_warning = "EU Data Act działa tylko do odczytu: zdalne sterowanie i zdjęcia pojazdu nie są już możliwe, a lokalizacja jest dostępna tylko dla pojazdów z jednym użytkownikiem.";
+I18N.pt.eu_warning = "EU Data Act é só de leitura: o controlo remoto e as imagens do veículo já não são possíveis, e a localização só chega para veículos com um único utilizador.";
+I18N.no.eu_warning = "EU Data Act er skrivebeskyttet: fjernstyring og kjøretøybilder er ikke lenger mulig, og posisjonen leveres bare for kjøretøy med én bruker.";
 
 // Persistent "restart required" banner and its shortcut to the HA addon page
 // (where the Restart and Logs buttons live).
@@ -656,3 +656,191 @@ I18N.es.skoda_public_api = "API pública oficial de Škoda: crea la clave API en
 I18N.pl.skoda_public_api = "Oficjalne publiczne API Škody: utwórz klucz API w aplikacji MyŠkoda (v8.16+) i podaj swoje VIN-y. Limity: 20 zapytań/godzinę, minimalny interwał 300 s; zdalne sterowanie obejmuje tylko klimatyzację i ładowanie.";
 I18N.pt.skoda_public_api = "API pública oficial da Škoda: crie a chave de API na app MyŠkoda (v8.16+) e indique os seus VIN. Limites: 20 pedidos/hora, intervalo mínimo de 300 s; o controlo remoto cobre apenas climatização e carregamento.";
 I18N.no.skoda_public_api = "Offisiell offentlig Škoda-API: opprett API-nøkkelen i MyŠkoda-appen (v8.16+) og oppgi VIN-ene dine. Grenser: 20 forespørsler/time, minimumsintervall 300 s; fjernstyring dekker kun klima og lading.";
+
+// Lucid connector: the refresh token (written by the add-on to its own file),
+// its interval fields, remote commands, and the "get the token" helper.
+(function () {
+  var F = {
+    en: { region: "Region (Lucid server)", refresh_token: "Refresh token", driving_interval: "Interval while driving (s)", sleep_interval: "Interval while asleep (s, max 900)",
+          hide_vins: "Hidden VIN(s), comma-separated", commands: "Allow remote commands (lock, unlock, climate, charging…)" },
+    fr: { region: "Région (serveur Lucid)", refresh_token: "Jeton de rafraîchissement", driving_interval: "Intervalle en roulant (s)", sleep_interval: "Intervalle en veille (s, max 900)",
+          hide_vins: "VIN masqués (séparés par des virgules)", commands: "Autoriser les commandes à distance (verrouillage, déverrouillage, climatisation, charge…)" },
+    de: { region: "Region (Lucid-Server)", refresh_token: "Refresh-Token", driving_interval: "Intervall während der Fahrt (s)", sleep_interval: "Intervall im Ruhezustand (s, max. 900)",
+          hide_vins: "Ausgeblendete VIN(s), durch Komma getrennt", commands: "Fernbefehle erlauben (Verriegeln, Entriegeln, Klima, Laden…)" },
+    it: { region: "Regione (server Lucid)", refresh_token: "Refresh token", driving_interval: "Intervallo in marcia (s)", sleep_interval: "Intervallo in sospensione (s, max 900)",
+          hide_vins: "VIN nascosti (separati da virgola)", commands: "Consenti i comandi remoti (chiusura, apertura, clima, ricarica…)" },
+    es: { region: "Región (servidor de Lucid)", refresh_token: "Token de actualización", driving_interval: "Intervalo en marcha (s)", sleep_interval: "Intervalo en reposo (s, máx. 900)",
+          hide_vins: "VIN ocultos (separados por comas)", commands: "Permitir comandos remotos (bloqueo, desbloqueo, climatización, carga…)" },
+    pl: { region: "Region (serwer Lucid)", refresh_token: "Token odświeżania", driving_interval: "Interwał podczas jazdy (s)", sleep_interval: "Interwał w uśpieniu (s, maks. 900)",
+          hide_vins: "Ukryte VIN-y (rozdzielone przecinkami)", commands: "Zezwól na polecenia zdalne (zamykanie, otwieranie, klimatyzacja, ładowanie…)" },
+    pt: { region: "Região (servidor Lucid)", refresh_token: "Token de atualização", driving_interval: "Intervalo em andamento (s)", sleep_interval: "Intervalo em repouso (s, máx. 900)",
+          hide_vins: "VIN ocultos (separados por vírgulas)", commands: "Permitir comandos remotos (trancar, destrancar, climatização, carregamento…)" },
+    no: { region: "Region (Lucid-server)", refresh_token: "Oppdateringstoken", driving_interval: "Intervall under kjøring (s)", sleep_interval: "Intervall i hvilemodus (s, maks 900)",
+          hide_vins: "Skjulte VIN-er (kommaseparert)", commands: "Tillat fjernkommandoer (låse, låse opp, klima, lading…)" }
+  };
+  var M = {
+    en: {
+      lucid_note: "Lucid signs in with a refresh token: paste it, or get it below with your Lucid account. The add-on keeps it in its own file, never in carconnectivity.json. Remote commands stay off unless you tick the box. Pick the region of your Lucid account first: the token only works on that server.",
+      region_us: "United States",
+      region_eu: "Europe",
+      region_me: "Middle East",
+      region_sa: "Saudi Arabia",
+      lucid_get_token: "Get the refresh token with my Lucid account",
+      lucid_email: "Lucid account email",
+      lucid_get_button: "Get the token",
+      lucid_helper_hint: "Your email and password are sent once to this add-on, which asks Lucid for the token. They are not saved. “Log out of all devices” in the Lucid app revokes the token.",
+      lucid_signing_in: "Signing in to Lucid…",
+      lucid_token_ok: "Token received and filled in above. Save to apply.",
+      lucid_err_missing: "Enter the email and the password of your Lucid account.",
+      lucid_err_refused: "Lucid refused this email or password.",
+      lucid_err_busy: "A sign-in just ran: wait a few seconds and try again.",
+      lucid_err_rate_limited: "Lucid is limiting sign-ins for now: try again later.",
+      lucid_err_unavailable: "The Lucid library is missing from this add-on build.",
+      lucid_err_failed: "Could not get the token ({detail}).",
+      lucid_err_unreachable: "The add-on did not answer: check the add-on log, then reload this page."
+    },
+    fr: {
+      lucid_note: "Lucid se connecte avec un jeton de rafraîchissement : collez-le, ou obtenez-le ci-dessous avec votre compte Lucid. L’addon le garde dans un fichier à part, jamais dans carconnectivity.json. Les commandes à distance restent désactivées tant que la case n’est pas cochée. Choisissez d’abord la région de votre compte Lucid : le jeton ne fonctionne que sur ce serveur.",
+      region_us: "États-Unis",
+      region_eu: "Europe",
+      region_me: "Moyen-Orient",
+      region_sa: "Arabie saoudite",
+      lucid_get_token: "Obtenir le jeton avec mon compte Lucid",
+      lucid_email: "E-mail du compte Lucid",
+      lucid_get_button: "Obtenir le jeton",
+      lucid_helper_hint: "Votre e-mail et votre mot de passe sont envoyés une seule fois à cet addon, qui demande le jeton à Lucid. Ils ne sont pas enregistrés. « Se déconnecter de tous les appareils » dans l’app Lucid révoque le jeton.",
+      lucid_signing_in: "Connexion à Lucid…",
+      lucid_token_ok: "Jeton reçu et rempli ci-dessus. Enregistrez pour l’appliquer.",
+      lucid_err_missing: "Saisissez l’e-mail et le mot de passe de votre compte Lucid.",
+      lucid_err_refused: "Lucid a refusé cet e-mail ou ce mot de passe.",
+      lucid_err_busy: "Une connexion vient d’avoir lieu : patientez quelques secondes et réessayez.",
+      lucid_err_rate_limited: "Lucid limite les connexions pour le moment : réessayez plus tard.",
+      lucid_err_unavailable: "La bibliothèque Lucid est absente de cette version de l’addon.",
+      lucid_err_failed: "Impossible d’obtenir le jeton ({detail}).",
+      lucid_err_unreachable: "L’addon n’a pas répondu : consultez le journal de l’addon, puis rechargez la page."
+    },
+    de: {
+      lucid_note: "Lucid meldet sich mit einem Refresh-Token an: Fügen Sie es ein oder holen Sie es unten mit Ihrem Lucid-Konto. Das Addon speichert es in einer eigenen Datei, nie in carconnectivity.json. Fernbefehle bleiben aus, solange das Kästchen nicht angehakt ist. Wählen Sie zuerst die Region Ihres Lucid-Kontos: Das Token funktioniert nur auf diesem Server.",
+      region_us: "USA",
+      region_eu: "Europa",
+      region_me: "Naher Osten",
+      region_sa: "Saudi-Arabien",
+      lucid_get_token: "Refresh-Token mit meinem Lucid-Konto holen",
+      lucid_email: "E-Mail des Lucid-Kontos",
+      lucid_get_button: "Token holen",
+      lucid_helper_hint: "E-Mail und Passwort werden einmal an dieses Addon gesendet, das Lucid nach dem Token fragt. Sie werden nicht gespeichert. „Von allen Geräten abmelden“ in der Lucid-App widerruft das Token.",
+      lucid_signing_in: "Anmeldung bei Lucid…",
+      lucid_token_ok: "Token erhalten und oben eingetragen. Speichern, um es zu übernehmen.",
+      lucid_err_missing: "Geben Sie E-Mail und Passwort Ihres Lucid-Kontos ein.",
+      lucid_err_refused: "Lucid hat diese E-Mail oder dieses Passwort abgelehnt.",
+      lucid_err_busy: "Gerade lief eine Anmeldung: Warten Sie einige Sekunden und versuchen Sie es erneut.",
+      lucid_err_rate_limited: "Lucid begrenzt Anmeldungen derzeit: Versuchen Sie es später erneut.",
+      lucid_err_unavailable: "Die Lucid-Bibliothek fehlt in diesem Addon-Build.",
+      lucid_err_failed: "Token konnte nicht geholt werden ({detail}).",
+      lucid_err_unreachable: "Das Addon hat nicht geantwortet: Prüfen Sie das Addon-Protokoll und laden Sie die Seite neu."
+    },
+    it: {
+      lucid_note: "Lucid accede con un refresh token: incollalo oppure ottienilo qui sotto con il tuo account Lucid. L’addon lo conserva in un file a parte, mai in carconnectivity.json. I comandi remoti restano disattivati finché la casella non è spuntata. Scegli prima la regione del tuo account Lucid: il token funziona solo su quel server.",
+      region_us: "Stati Uniti",
+      region_eu: "Europa",
+      region_me: "Medio Oriente",
+      region_sa: "Arabia Saudita",
+      lucid_get_token: "Ottieni il refresh token con il mio account Lucid",
+      lucid_email: "E-mail dell’account Lucid",
+      lucid_get_button: "Ottieni il token",
+      lucid_helper_hint: "E-mail e password vengono inviate una sola volta a questo addon, che chiede il token a Lucid. Non vengono salvate. “Esci da tutti i dispositivi” nell’app Lucid revoca il token.",
+      lucid_signing_in: "Accesso a Lucid…",
+      lucid_token_ok: "Token ricevuto e inserito qui sopra. Salva per applicarlo.",
+      lucid_err_missing: "Inserisci l’e-mail e la password del tuo account Lucid.",
+      lucid_err_refused: "Lucid ha rifiutato questa e-mail o questa password.",
+      lucid_err_busy: "Un accesso è appena stato eseguito: attendi qualche secondo e riprova.",
+      lucid_err_rate_limited: "Lucid sta limitando gli accessi: riprova più tardi.",
+      lucid_err_unavailable: "La libreria Lucid manca in questa build dell’addon.",
+      lucid_err_failed: "Impossibile ottenere il token ({detail}).",
+      lucid_err_unreachable: "L’addon non ha risposto: controlla il registro dell’addon, poi ricarica la pagina."
+    },
+    es: {
+      lucid_note: "Lucid inicia sesión con un token de actualización: pégalo u obtenlo abajo con tu cuenta de Lucid. El addon lo guarda en un archivo propio, nunca en carconnectivity.json. Los comandos remotos siguen desactivados mientras la casilla no esté marcada. Elige primero la región de tu cuenta de Lucid: el token solo funciona en ese servidor.",
+      region_us: "Estados Unidos",
+      region_eu: "Europa",
+      region_me: "Oriente Medio",
+      region_sa: "Arabia Saudí",
+      lucid_get_token: "Obtener el token de actualización con mi cuenta de Lucid",
+      lucid_email: "Correo de la cuenta de Lucid",
+      lucid_get_button: "Obtener el token",
+      lucid_helper_hint: "Tu correo y tu contraseña se envían una sola vez a este addon, que pide el token a Lucid. No se guardan. «Cerrar sesión en todos los dispositivos» en la app de Lucid revoca el token.",
+      lucid_signing_in: "Iniciando sesión en Lucid…",
+      lucid_token_ok: "Token recibido y rellenado arriba. Guarda para aplicarlo.",
+      lucid_err_missing: "Introduce el correo y la contraseña de tu cuenta de Lucid.",
+      lucid_err_refused: "Lucid ha rechazado este correo o esta contraseña.",
+      lucid_err_busy: "Se acaba de iniciar sesión: espera unos segundos y vuelve a intentarlo.",
+      lucid_err_rate_limited: "Lucid está limitando los inicios de sesión: vuelve a intentarlo más tarde.",
+      lucid_err_unavailable: "Falta la biblioteca de Lucid en esta versión del addon.",
+      lucid_err_failed: "No se pudo obtener el token ({detail}).",
+      lucid_err_unreachable: "El addon no ha respondido: revisa el registro del addon y recarga la página."
+    },
+    pl: {
+      lucid_note: "Lucid loguje się tokenem odświeżania: wklej go albo pobierz poniżej za pomocą konta Lucid. Dodatek przechowuje go we własnym pliku, nigdy w carconnectivity.json. Polecenia zdalne pozostają wyłączone, dopóki pole nie jest zaznaczone. Najpierw wybierz region konta Lucid: token działa tylko na tym serwerze.",
+      region_us: "Stany Zjednoczone",
+      region_eu: "Europa",
+      region_me: "Bliski Wschód",
+      region_sa: "Arabia Saudyjska",
+      lucid_get_token: "Pobierz token odświeżania za pomocą mojego konta Lucid",
+      lucid_email: "E-mail konta Lucid",
+      lucid_get_button: "Pobierz token",
+      lucid_helper_hint: "E-mail i hasło są wysyłane jednorazowo do tego dodatku, który prosi Lucid o token. Nie są zapisywane. „Wyloguj ze wszystkich urządzeń” w aplikacji Lucid unieważnia token.",
+      lucid_signing_in: "Logowanie do Lucid…",
+      lucid_token_ok: "Token odebrany i wpisany powyżej. Zapisz, aby go zastosować.",
+      lucid_err_missing: "Podaj e-mail i hasło konta Lucid.",
+      lucid_err_refused: "Lucid odrzucił ten e-mail lub hasło.",
+      lucid_err_busy: "Logowanie właśnie się odbyło: odczekaj kilka sekund i spróbuj ponownie.",
+      lucid_err_rate_limited: "Lucid tymczasowo ogranicza logowania: spróbuj później.",
+      lucid_err_unavailable: "W tej wersji dodatku brakuje biblioteki Lucid.",
+      lucid_err_failed: "Nie udało się pobrać tokenu ({detail}).",
+      lucid_err_unreachable: "Dodatek nie odpowiedział: sprawdź dziennik dodatku, a następnie odśwież stronę."
+    },
+    pt: {
+      lucid_note: "A Lucid inicia sessão com um token de atualização: cole-o ou obtenha-o abaixo com a sua conta Lucid. O addon guarda-o num ficheiro próprio, nunca em carconnectivity.json. Os comandos remotos ficam desativados enquanto a caixa não estiver marcada. Escolha primeiro a região da sua conta Lucid: o token só funciona nesse servidor.",
+      region_us: "Estados Unidos",
+      region_eu: "Europa",
+      region_me: "Médio Oriente",
+      region_sa: "Arábia Saudita",
+      lucid_get_token: "Obter o token de atualização com a minha conta Lucid",
+      lucid_email: "E-mail da conta Lucid",
+      lucid_get_button: "Obter o token",
+      lucid_helper_hint: "O seu e-mail e a sua palavra-passe são enviados uma única vez a este addon, que pede o token à Lucid. Não são guardados. «Terminar sessão em todos os dispositivos» na app Lucid revoga o token.",
+      lucid_signing_in: "A iniciar sessão na Lucid…",
+      lucid_token_ok: "Token recebido e preenchido acima. Guarde para o aplicar.",
+      lucid_err_missing: "Indique o e-mail e a palavra-passe da sua conta Lucid.",
+      lucid_err_refused: "A Lucid recusou este e-mail ou esta palavra-passe.",
+      lucid_err_busy: "Acabou de ser feito um início de sessão: aguarde alguns segundos e tente novamente.",
+      lucid_err_rate_limited: "A Lucid está a limitar os inícios de sessão: tente mais tarde.",
+      lucid_err_unavailable: "A biblioteca Lucid não existe nesta versão do addon.",
+      lucid_err_failed: "Não foi possível obter o token ({detail}).",
+      lucid_err_unreachable: "O addon não respondeu: consulte o registo do addon e recarregue a página."
+    },
+    no: {
+      lucid_note: "Lucid logger inn med et oppdateringstoken: lim det inn, eller hent det nedenfor med Lucid-kontoen din. Tillegget lagrer det i en egen fil, aldri i carconnectivity.json. Fjernkommandoer er av så lenge boksen ikke er krysset av. Velg først regionen til Lucid-kontoen din: tokenet virker bare på den serveren.",
+      region_us: "USA",
+      region_eu: "Europa",
+      region_me: "Midtøsten",
+      region_sa: "Saudi-Arabia",
+      lucid_get_token: "Hent oppdateringstokenet med Lucid-kontoen min",
+      lucid_email: "E-post for Lucid-kontoen",
+      lucid_get_button: "Hent token",
+      lucid_helper_hint: "E-posten og passordet sendes én gang til dette tillegget, som ber Lucid om tokenet. De lagres ikke. «Logg ut av alle enheter» i Lucid-appen tilbakekaller tokenet.",
+      lucid_signing_in: "Logger inn hos Lucid…",
+      lucid_token_ok: "Token mottatt og fylt inn ovenfor. Lagre for å ta det i bruk.",
+      lucid_err_missing: "Skriv inn e-post og passord for Lucid-kontoen din.",
+      lucid_err_refused: "Lucid avviste denne e-posten eller dette passordet.",
+      lucid_err_busy: "En innlogging ble nettopp kjørt: vent noen sekunder og prøv igjen.",
+      lucid_err_rate_limited: "Lucid begrenser innlogginger for øyeblikket: prøv igjen senere.",
+      lucid_err_unavailable: "Lucid-biblioteket mangler i denne versjonen av tillegget.",
+      lucid_err_failed: "Kunne ikke hente tokenet ({detail}).",
+      lucid_err_unreachable: "Tillegget svarte ikke: sjekk loggen til tillegget, og last inn siden på nytt."
+    }
+  };
+  var lang;
+  for (lang in F) { for (var fk in F[lang]) I18N_FIELDS[lang][fk] = F[lang][fk]; }
+  for (lang in M) { for (var mk in M[lang]) I18N[lang][mk] = M[lang][mk]; }
+})();

@@ -76,13 +76,80 @@ function cardSource(card) {
   const wrap = card.querySelector(".v-source-wrap");
   return wrap.hidden ? null : card.querySelector(".v-source").value;
 }
+// A checkbox is sent only when ticked (as a real boolean): unticked means the
+// connector's default (off), exactly like an empty optional field.
+function fieldValue(inp) {
+  if (inp.type === "checkbox") return inp.checked ? true : undefined;
+  const v = inp.value.trim();
+  return v || undefined;
+}
 function collectCardFields(card) {
   const d = {};
   for (const inp of card.querySelectorAll(".v-field")) {
-    const v = inp.value.trim();
-    if (v) d[inp.dataset.key] = v;
+    const v = fieldValue(inp);
+    if (v !== undefined) d[inp.dataset.key] = v;
   }
   return d;
+}
+
+// Lucid only takes a refresh token: sign in once with the account email and
+// password (sent to this add-on, which asks Lucid and forgets them) and put the
+// returned token in the card's token field. Its inputs are not .v-field, so
+// they are never saved, and typing in them does not mark the form dirty.
+function renderLucidHelper(card, wrap) {
+  const box = document.createElement("details");
+  box.className = "v-helper";
+  const sum = document.createElement("summary");
+  sum.textContent = t("lucid_get_token");
+  box.appendChild(sum);
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  const mk = (labelKey, type, auto) => {
+    const lab = document.createElement("label");
+    lab.textContent = t(labelKey);
+    const inp = document.createElement("input");
+    inp.type = type; inp.autocomplete = auto;
+    lab.appendChild(inp); grid.appendChild(lab);
+    return inp;
+  };
+  const user = mk("lucid_email", "email", "username");
+  const pass = mk("password", "password", "current-password");
+  const go = document.createElement("button");
+  go.type = "button"; go.className = "secondary"; go.textContent = t("lucid_get_button");
+  grid.appendChild(go);
+  box.appendChild(grid);
+  const status = document.createElement("p");
+  status.className = "hint v-helper-status";
+  const hint = document.createElement("p");
+  hint.className = "hint"; hint.textContent = t("lucid_helper_hint");
+  box.appendChild(status); box.appendChild(hint);
+  for (const ev of ["input", "change"]) box.addEventListener(ev, (e) => e.stopPropagation());
+  // The token is only valid on the Lucid server it was minted on: sign in on
+  // the region selected on this card, the one the connector will use.
+  const regionSel = card.querySelector('.v-field[data-key="region"]');
+  go.addEventListener("click", async () => {
+    if (!user.value.trim() || !pass.value) { status.textContent = t("lucid_err_missing"); status.className = "hint v-helper-status err"; return; }
+    go.disabled = true; status.textContent = t("lucid_signing_in"); status.className = "hint v-helper-status";
+    try {
+      const r = await fetch("api/lucid/token", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: user.value.trim(), password: pass.value, region: (regionSel && regionSel.value) || "us" }) });
+      let res = {};
+      try { res = await r.json(); } catch (_) { res = { ok: false, error: "unreachable" }; }
+      if (res.ok && res.refresh_token) {
+        const field = card.querySelector('.v-field[data-key="refresh_token"]');
+        if (field) field.value = res.refresh_token;
+        pass.value = "";
+        status.textContent = t("lucid_token_ok"); status.className = "hint v-helper-status ok";
+        markDirty();
+      } else {
+        status.textContent = t("lucid_err_" + (res.error || "failed"), { detail: res.detail || "" });
+        status.className = "hint v-helper-status err";
+      }
+    } catch (e) {
+      status.textContent = t("error", { msg: e.message }); status.className = "hint v-helper-status err";
+    } finally { go.disabled = false; }
+  });
+  wrap.appendChild(box);
 }
 
 // Inject the fields the selected brand needs (login, keys, client id/secret…).
@@ -94,26 +161,57 @@ function renderFields(card, kindValue, data = {}) {
   const fields = fieldsFor(kind, cardSource(card));
   for (const f of fields) {
     const label = document.createElement("label");
-    label.innerHTML = tField(f.key, f.label) + (f.optional ? ` <span class="hint">${t("optional")}</span>` : "");
     const input = document.createElement("input");
     input.className = "v-field";
     input.dataset.key = f.key;
+    if (f.type === "checkbox") {
+      // A full-width row, box before its text (like the other toggles).
+      label.className = "toggle v-check";
+      input.type = "checkbox";
+      const v = data[f.key];
+      input.checked = v === true || v === "true";
+      const span = document.createElement("span");
+      span.textContent = tField(f.key, f.label);
+      label.appendChild(input);
+      label.appendChild(span);
+      wrap.appendChild(label);
+      continue;
+    }
+    label.innerHTML = tField(f.key, f.label) + (f.optional && f.type !== "select" ? ` <span class="hint">${t("optional")}</span>` : "");
+    if (f.type === "select") {
+      // One of a fixed list (Lucid region); option labels are translated as
+      // "<field>_<value>" when the language has them.
+      const sel = document.createElement("select");
+      sel.className = "v-field";
+      sel.dataset.key = f.key;
+      fillSelect(sel, (f.options || []).map((o) => {
+        const k = `${f.key}_${o.value}`, tr = t(k);
+        return { value: o.value, label: tr === k ? o.label : tr };
+      }), data[f.key] || f.default || "");
+      label.appendChild(sel);
+      wrap.appendChild(label);
+      continue;
+    }
     if (f.secret) input.type = "password";
     else if (f.type === "number") {
       input.type = "number";
       if (f.min != null) { input.min = f.min; input.placeholder = f.min; }
+      if (f.max != null) input.max = f.max;
     }
     if (data[f.key] !== undefined && data[f.key] !== null) input.value = data[f.key];
     label.appendChild(input);
     wrap.appendChild(label);
   }
-  // Source-specific note (e.g. where the Škoda API key comes from and its limits).
-  if (kind.manufacturer_note && fields === kind.manufacturer_fields) {
+  // Source-specific note (e.g. where the Škoda API key comes from and its
+  // limits), or the kind's own note (Lucid: where its token comes from).
+  const noteKey = (kind.manufacturer_note && fields === kind.manufacturer_fields) ? kind.manufacturer_note : kind.note;
+  if (noteKey) {
     const p = document.createElement("p");
     p.className = "hint v-note";
-    p.textContent = t(kind.manufacturer_note);
+    p.textContent = t(noteKey);
     wrap.appendChild(p);
   }
+  if (kind.token_helper === "lucid") renderLucidHelper(card, wrap);
 }
 
 function addVehicle(data = {}) {
@@ -225,10 +323,7 @@ function collect() {
   for (const card of document.querySelectorAll(".vehicle")) {
     const acc = { brand: card.querySelector(".v-brand").value };
     if (!card.querySelector(".v-source-wrap").hidden) acc.data_source = card.querySelector(".v-source").value;
-    for (const inp of card.querySelectorAll(".v-field")) {
-      const v = inp.value.trim();
-      if (v) acc[inp.dataset.key] = v;
-    }
+    Object.assign(acc, collectCardFields(card));
     if (card.dataset.logLevel) acc.log_level = card.dataset.logLevel;
     if (card.dataset.apiLogLevel) acc.api_log_level = card.dataset.apiLogLevel;
     accounts.push(acc);

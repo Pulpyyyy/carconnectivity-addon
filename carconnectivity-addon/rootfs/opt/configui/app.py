@@ -15,8 +15,8 @@ import urllib.request
 
 from flask import Flask, jsonify, request, send_from_directory
 
-from const import STATE_PATH, CONFIG_PATH, kind_catalog
-from generator import build_config, parse_config
+from const import LUCID_REGIONS, STATE_PATH, CONFIG_PATH, kind_catalog
+from generator import build_config, parse_config, secret_files, token_dirs
 from migrate import migrate_state
 
 # Existing addon-managed configs to import from on first open (in priority order).
@@ -97,11 +97,46 @@ def _ensure_shape(state) -> str | None:
     return None
 
 
-def _atomic_write(path: str, data: dict) -> None:
+def _atomic_write(path: str, data: dict, mode: int | None = None) -> None:
     tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(data, fh, indent=2, ensure_ascii=False)
+    if mode is None:
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, indent=2, ensure_ascii=False)
+    else:
+        # Created with its final permissions: a secret is never world-readable,
+        # not even for the moment between write and chmod.
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, indent=2, ensure_ascii=False)
     os.replace(tmp, path)
+
+
+def _write_secret_files(files: dict, config: dict) -> None:
+    """Write the token files the new config points at, then drop the stale ones
+    (a replaced token, a removed account) from the page's own folders. A file
+    still named by any connector, passthrough ones included, is kept."""
+    for path, content in files.items():
+        os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+        _atomic_write(path, content, mode=0o600)
+    referenced = {os.path.normpath(p) for p in files}
+    for c in (config.get("carConnectivity") or {}).get("connectors") or []:
+        for v in (c.get("config") or {}).values():
+            if isinstance(v, str) and v:
+                referenced.add(os.path.normpath(os.path.expanduser(v)))
+    for folder in token_dirs():
+        try:
+            names = os.listdir(folder)
+        except OSError:
+            continue
+        for name in names:
+            path = os.path.normpath(os.path.join(folder, name))
+            if name.endswith(".json") and path not in referenced:
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
 
 
 @app.get("/")
@@ -111,7 +146,9 @@ def index():
 
 @app.get("/api/brands")
 def api_brands():
-    return jsonify(kind_catalog())
+    # HA_COUNTRY is exported by entrypoint.sh: it preselects country-dependent
+    # fields (the Lucid server region) on a new vehicle card.
+    return jsonify(kind_catalog(os.environ.get("HA_COUNTRY", "")))
 
 
 @app.get("/api/webui")
@@ -183,6 +220,74 @@ def api_meta():
                     "eu_data_act": _eu_data_act_running()})
 
 
+# ── Lucid: get a refresh token from the account login ───────────────────────
+# The Lucid connector only takes a refresh token. This route signs in once with
+# the account email and password, returns the refresh token to the form and
+# forgets both: the password is never stored or logged. One sign-in at a time,
+# at most one every few seconds: Lucid rate-limits its login service.
+_LUCID_LOCK = threading.Lock()
+_LUCID_LAST = {"t": 0.0}
+_LUCID_GAP_S = 10.0
+_LUCID_TIMEOUT_S = 30.0
+# gRPC status names that mean "this email/password was refused".
+_LUCID_REFUSED = {"UNAUTHENTICATED", "PERMISSION_DENIED", "INVALID_ARGUMENT", "NOT_FOUND", "FAILED_PRECONDITION"}
+
+
+def _mint_lucid_token(username: str, password: str, region: str) -> str:
+    import asyncio  # pylint: disable=import-outside-toplevel
+    from lucidmotors import LucidAPI  # pylint: disable=import-outside-toplevel
+    from lucidmotors.const import Region  # pylint: disable=import-outside-toplevel
+
+    async def _go():
+        # The region selected on the card, which the connector also uses: an
+        # account lives on one Lucid server, and a token is only valid there.
+        async with LucidAPI(region=Region(region)) as api:
+            await api.login(username, password)
+            return api.refresh_token
+
+    return asyncio.run(asyncio.wait_for(_go(), timeout=_LUCID_TIMEOUT_S))
+
+
+@app.post("/api/lucid/token")
+def api_lucid_token():
+    body = request.get_json(force=True, silent=True)
+    if not isinstance(body, dict):
+        return jsonify({"ok": False, "error": "missing"}), 400
+    username = body.get("username") if isinstance(body.get("username"), str) else ""
+    password = body.get("password") if isinstance(body.get("password"), str) else ""
+    if not username.strip() or not password:
+        return jsonify({"ok": False, "error": "missing"}), 400
+    region = body.get("region") if isinstance(body.get("region"), str) else ""
+    region = region.strip().lower() or "us"
+    if region not in {r for r, _ in LUCID_REGIONS}:
+        return jsonify({"ok": False, "error": "failed", "detail": "unknown region"}), 400
+    if not _LUCID_LOCK.acquire(blocking=False):
+        return jsonify({"ok": False, "error": "busy"}), 429
+    try:
+        wait = _LUCID_LAST["t"] + _LUCID_GAP_S - time.monotonic()
+        if wait > 0:
+            return jsonify({"ok": False, "error": "busy"}), 429
+        _LUCID_LAST["t"] = time.monotonic()
+        try:
+            token = _mint_lucid_token(username.strip(), password, region)
+        except ImportError:
+            return jsonify({"ok": False, "error": "unavailable"}), 500
+        except Exception as err:  # pylint: disable=broad-except
+            code = getattr(getattr(err, "code", None), "name", "")
+            if code in _LUCID_REFUSED:
+                return jsonify({"ok": False, "error": "refused"}), 400
+            if code == "RESOURCE_EXHAUSTED":
+                return jsonify({"ok": False, "error": "rate_limited"}), 429
+            # Network trouble, timeout, an API change: the type only, never the
+            # message (it may echo the request).
+            return jsonify({"ok": False, "error": "failed", "detail": code or type(err).__name__}), 502
+        if not token:
+            return jsonify({"ok": False, "error": "failed", "detail": "no refresh token"}), 502
+        return jsonify({"ok": True, "refresh_token": token})
+    finally:
+        _LUCID_LOCK.release()
+
+
 @app.get("/api/state")
 def api_get_state():
     return jsonify(_load_state())
@@ -229,6 +334,11 @@ def api_post_state():
         return jsonify({"ok": False, "errors": [{"index": -1, "error": str(err)}]}), 400
 
     with _write_lock:
+        # Token files first: the config must never point at a file not written yet.
+        try:
+            _write_secret_files(secret_files(state), config)
+        except OSError as err:
+            return jsonify({"ok": False, "errors": [{"index": -1, "error": f"Could not write a token file: {err.strerror}"}]}), 500
         _atomic_write(STATE_PATH, state)
         _atomic_write(CONFIG_PATH, config)
 
