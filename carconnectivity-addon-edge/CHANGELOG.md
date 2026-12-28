@@ -1,3 +1,13 @@
+## 0.9.0
+
+
+### 🛠️ Fixes & Updates
+
+- **CarConnectivity-connector-volkswagen-na** → v0.4.1
+- **CarConnectivity-connector-vw-eu-data-act** → v0.4.0
+
+ --- 
+
 ## 0.8.60
 
 
