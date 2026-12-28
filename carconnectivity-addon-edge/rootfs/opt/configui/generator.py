@@ -44,6 +44,11 @@ def _field_value(field: dict, raw: Any) -> Any:
     if typ == "list":
         items = raw if isinstance(raw, list) else str(raw).split(",")
         return [str(s).strip() for s in items if str(s).strip()]
+    if typ == "select":
+        value = str(raw).strip().lower()
+        if value not in {o["value"] for o in field.get("options") or []}:
+            raise ValueError(f'{field["label"]}: unknown value "{raw}"')
+        return value
     return raw
 
 

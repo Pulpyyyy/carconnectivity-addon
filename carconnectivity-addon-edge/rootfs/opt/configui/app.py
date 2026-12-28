@@ -15,7 +15,7 @@ import urllib.request
 
 from flask import Flask, jsonify, request, send_from_directory
 
-from const import STATE_PATH, CONFIG_PATH, kind_catalog
+from const import LUCID_REGIONS, STATE_PATH, CONFIG_PATH, kind_catalog
 from generator import build_config, parse_config, secret_files, token_dirs
 from migrate import migrate_state
 
@@ -146,7 +146,9 @@ def index():
 
 @app.get("/api/brands")
 def api_brands():
-    return jsonify(kind_catalog())
+    # HA_COUNTRY is exported by entrypoint.sh: it preselects country-dependent
+    # fields (the Lucid server region) on a new vehicle card.
+    return jsonify(kind_catalog(os.environ.get("HA_COUNTRY", "")))
 
 
 @app.get("/api/webui")
@@ -231,14 +233,15 @@ _LUCID_TIMEOUT_S = 30.0
 _LUCID_REFUSED = {"UNAUTHENTICATED", "PERMISSION_DENIED", "INVALID_ARGUMENT", "NOT_FOUND", "FAILED_PRECONDITION"}
 
 
-def _mint_lucid_token(username: str, password: str) -> str:
+def _mint_lucid_token(username: str, password: str, region: str) -> str:
     import asyncio  # pylint: disable=import-outside-toplevel
     from lucidmotors import LucidAPI  # pylint: disable=import-outside-toplevel
+    from lucidmotors.const import Region  # pylint: disable=import-outside-toplevel
 
     async def _go():
-        # Same API region as the connector, which always uses the default one:
-        # a token minted elsewhere would not be accepted by it.
-        async with LucidAPI() as api:
+        # The region selected on the card, which the connector also uses: an
+        # account lives on one Lucid server, and a token is only valid there.
+        async with LucidAPI(region=Region(region)) as api:
             await api.login(username, password)
             return api.refresh_token
 
@@ -254,6 +257,10 @@ def api_lucid_token():
     password = body.get("password") if isinstance(body.get("password"), str) else ""
     if not username.strip() or not password:
         return jsonify({"ok": False, "error": "missing"}), 400
+    region = body.get("region") if isinstance(body.get("region"), str) else ""
+    region = region.strip().lower() or "us"
+    if region not in {r for r, _ in LUCID_REGIONS}:
+        return jsonify({"ok": False, "error": "failed", "detail": "unknown region"}), 400
     if not _LUCID_LOCK.acquire(blocking=False):
         return jsonify({"ok": False, "error": "busy"}), 429
     try:
@@ -262,7 +269,7 @@ def api_lucid_token():
             return jsonify({"ok": False, "error": "busy"}), 429
         _LUCID_LAST["t"] = time.monotonic()
         try:
-            token = _mint_lucid_token(username.strip(), password)
+            token = _mint_lucid_token(username.strip(), password, region)
         except ImportError:
             return jsonify({"ok": False, "error": "unavailable"}), 500
         except Exception as err:  # pylint: disable=broad-except

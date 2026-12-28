@@ -661,26 +661,30 @@ I18N.no.skoda_public_api = "Offisiell offentlig Škoda-API: opprett API-nøkkele
 // its interval fields, remote commands, and the "get the token" helper.
 (function () {
   var F = {
-    en: { refresh_token: "Refresh token", driving_interval: "Interval while driving (s)", sleep_interval: "Interval while asleep (s, max 900)",
+    en: { region: "Region (Lucid server)", refresh_token: "Refresh token", driving_interval: "Interval while driving (s)", sleep_interval: "Interval while asleep (s, max 900)",
           hide_vins: "Hidden VIN(s), comma-separated", commands: "Allow remote commands (lock, unlock, climate, charging…)" },
-    fr: { refresh_token: "Jeton de rafraîchissement", driving_interval: "Intervalle en roulant (s)", sleep_interval: "Intervalle en veille (s, max 900)",
+    fr: { region: "Région (serveur Lucid)", refresh_token: "Jeton de rafraîchissement", driving_interval: "Intervalle en roulant (s)", sleep_interval: "Intervalle en veille (s, max 900)",
           hide_vins: "VIN masqués (séparés par des virgules)", commands: "Autoriser les commandes à distance (verrouillage, déverrouillage, climatisation, charge…)" },
-    de: { refresh_token: "Refresh-Token", driving_interval: "Intervall während der Fahrt (s)", sleep_interval: "Intervall im Ruhezustand (s, max. 900)",
+    de: { region: "Region (Lucid-Server)", refresh_token: "Refresh-Token", driving_interval: "Intervall während der Fahrt (s)", sleep_interval: "Intervall im Ruhezustand (s, max. 900)",
           hide_vins: "Ausgeblendete VIN(s), durch Komma getrennt", commands: "Fernbefehle erlauben (Verriegeln, Entriegeln, Klima, Laden…)" },
-    it: { refresh_token: "Refresh token", driving_interval: "Intervallo in marcia (s)", sleep_interval: "Intervallo in sospensione (s, max 900)",
+    it: { region: "Regione (server Lucid)", refresh_token: "Refresh token", driving_interval: "Intervallo in marcia (s)", sleep_interval: "Intervallo in sospensione (s, max 900)",
           hide_vins: "VIN nascosti (separati da virgola)", commands: "Consenti i comandi remoti (chiusura, apertura, clima, ricarica…)" },
-    es: { refresh_token: "Token de actualización", driving_interval: "Intervalo en marcha (s)", sleep_interval: "Intervalo en reposo (s, máx. 900)",
+    es: { region: "Región (servidor de Lucid)", refresh_token: "Token de actualización", driving_interval: "Intervalo en marcha (s)", sleep_interval: "Intervalo en reposo (s, máx. 900)",
           hide_vins: "VIN ocultos (separados por comas)", commands: "Permitir comandos remotos (bloqueo, desbloqueo, climatización, carga…)" },
-    pl: { refresh_token: "Token odświeżania", driving_interval: "Interwał podczas jazdy (s)", sleep_interval: "Interwał w uśpieniu (s, maks. 900)",
+    pl: { region: "Region (serwer Lucid)", refresh_token: "Token odświeżania", driving_interval: "Interwał podczas jazdy (s)", sleep_interval: "Interwał w uśpieniu (s, maks. 900)",
           hide_vins: "Ukryte VIN-y (rozdzielone przecinkami)", commands: "Zezwól na polecenia zdalne (zamykanie, otwieranie, klimatyzacja, ładowanie…)" },
-    pt: { refresh_token: "Token de atualização", driving_interval: "Intervalo em andamento (s)", sleep_interval: "Intervalo em repouso (s, máx. 900)",
+    pt: { region: "Região (servidor Lucid)", refresh_token: "Token de atualização", driving_interval: "Intervalo em andamento (s)", sleep_interval: "Intervalo em repouso (s, máx. 900)",
           hide_vins: "VIN ocultos (separados por vírgulas)", commands: "Permitir comandos remotos (trancar, destrancar, climatização, carregamento…)" },
-    no: { refresh_token: "Oppdateringstoken", driving_interval: "Intervall under kjøring (s)", sleep_interval: "Intervall i hvilemodus (s, maks 900)",
+    no: { region: "Region (Lucid-server)", refresh_token: "Oppdateringstoken", driving_interval: "Intervall under kjøring (s)", sleep_interval: "Intervall i hvilemodus (s, maks 900)",
           hide_vins: "Skjulte VIN-er (kommaseparert)", commands: "Tillat fjernkommandoer (låse, låse opp, klima, lading…)" }
   };
   var M = {
     en: {
-      lucid_note: "Lucid signs in with a refresh token: paste it, or get it below with your Lucid account. The add-on keeps it in its own file, never in carconnectivity.json. Remote commands stay off unless you tick the box.",
+      lucid_note: "Lucid signs in with a refresh token: paste it, or get it below with your Lucid account. The add-on keeps it in its own file, never in carconnectivity.json. Remote commands stay off unless you tick the box. Pick the region of your Lucid account first: the token only works on that server.",
+      region_us: "United States",
+      region_eu: "Europe",
+      region_me: "Middle East",
+      region_sa: "Saudi Arabia",
       lucid_get_token: "Get the refresh token with my Lucid account",
       lucid_email: "Lucid account email",
       lucid_get_button: "Get the token",
@@ -696,7 +700,11 @@ I18N.no.skoda_public_api = "Offisiell offentlig Škoda-API: opprett API-nøkkele
       lucid_err_unreachable: "The add-on did not answer: check the add-on log, then reload this page."
     },
     fr: {
-      lucid_note: "Lucid se connecte avec un jeton de rafraîchissement : collez-le, ou obtenez-le ci-dessous avec votre compte Lucid. L’addon le garde dans un fichier à part, jamais dans carconnectivity.json. Les commandes à distance restent désactivées tant que la case n’est pas cochée.",
+      lucid_note: "Lucid se connecte avec un jeton de rafraîchissement : collez-le, ou obtenez-le ci-dessous avec votre compte Lucid. L’addon le garde dans un fichier à part, jamais dans carconnectivity.json. Les commandes à distance restent désactivées tant que la case n’est pas cochée. Choisissez d’abord la région de votre compte Lucid : le jeton ne fonctionne que sur ce serveur.",
+      region_us: "États-Unis",
+      region_eu: "Europe",
+      region_me: "Moyen-Orient",
+      region_sa: "Arabie saoudite",
       lucid_get_token: "Obtenir le jeton avec mon compte Lucid",
       lucid_email: "E-mail du compte Lucid",
       lucid_get_button: "Obtenir le jeton",
@@ -712,7 +720,11 @@ I18N.no.skoda_public_api = "Offisiell offentlig Škoda-API: opprett API-nøkkele
       lucid_err_unreachable: "L’addon n’a pas répondu : consultez le journal de l’addon, puis rechargez la page."
     },
     de: {
-      lucid_note: "Lucid meldet sich mit einem Refresh-Token an: Fügen Sie es ein oder holen Sie es unten mit Ihrem Lucid-Konto. Das Addon speichert es in einer eigenen Datei, nie in carconnectivity.json. Fernbefehle bleiben aus, solange das Kästchen nicht angehakt ist.",
+      lucid_note: "Lucid meldet sich mit einem Refresh-Token an: Fügen Sie es ein oder holen Sie es unten mit Ihrem Lucid-Konto. Das Addon speichert es in einer eigenen Datei, nie in carconnectivity.json. Fernbefehle bleiben aus, solange das Kästchen nicht angehakt ist. Wählen Sie zuerst die Region Ihres Lucid-Kontos: Das Token funktioniert nur auf diesem Server.",
+      region_us: "USA",
+      region_eu: "Europa",
+      region_me: "Naher Osten",
+      region_sa: "Saudi-Arabien",
       lucid_get_token: "Refresh-Token mit meinem Lucid-Konto holen",
       lucid_email: "E-Mail des Lucid-Kontos",
       lucid_get_button: "Token holen",
@@ -728,7 +740,11 @@ I18N.no.skoda_public_api = "Offisiell offentlig Škoda-API: opprett API-nøkkele
       lucid_err_unreachable: "Das Addon hat nicht geantwortet: Prüfen Sie das Addon-Protokoll und laden Sie die Seite neu."
     },
     it: {
-      lucid_note: "Lucid accede con un refresh token: incollalo oppure ottienilo qui sotto con il tuo account Lucid. L’addon lo conserva in un file a parte, mai in carconnectivity.json. I comandi remoti restano disattivati finché la casella non è spuntata.",
+      lucid_note: "Lucid accede con un refresh token: incollalo oppure ottienilo qui sotto con il tuo account Lucid. L’addon lo conserva in un file a parte, mai in carconnectivity.json. I comandi remoti restano disattivati finché la casella non è spuntata. Scegli prima la regione del tuo account Lucid: il token funziona solo su quel server.",
+      region_us: "Stati Uniti",
+      region_eu: "Europa",
+      region_me: "Medio Oriente",
+      region_sa: "Arabia Saudita",
       lucid_get_token: "Ottieni il refresh token con il mio account Lucid",
       lucid_email: "E-mail dell’account Lucid",
       lucid_get_button: "Ottieni il token",
@@ -744,7 +760,11 @@ I18N.no.skoda_public_api = "Offisiell offentlig Škoda-API: opprett API-nøkkele
       lucid_err_unreachable: "L’addon non ha risposto: controlla il registro dell’addon, poi ricarica la pagina."
     },
     es: {
-      lucid_note: "Lucid inicia sesión con un token de actualización: pégalo u obtenlo abajo con tu cuenta de Lucid. El addon lo guarda en un archivo propio, nunca en carconnectivity.json. Los comandos remotos siguen desactivados mientras la casilla no esté marcada.",
+      lucid_note: "Lucid inicia sesión con un token de actualización: pégalo u obtenlo abajo con tu cuenta de Lucid. El addon lo guarda en un archivo propio, nunca en carconnectivity.json. Los comandos remotos siguen desactivados mientras la casilla no esté marcada. Elige primero la región de tu cuenta de Lucid: el token solo funciona en ese servidor.",
+      region_us: "Estados Unidos",
+      region_eu: "Europa",
+      region_me: "Oriente Medio",
+      region_sa: "Arabia Saudí",
       lucid_get_token: "Obtener el token de actualización con mi cuenta de Lucid",
       lucid_email: "Correo de la cuenta de Lucid",
       lucid_get_button: "Obtener el token",
@@ -760,7 +780,11 @@ I18N.no.skoda_public_api = "Offisiell offentlig Škoda-API: opprett API-nøkkele
       lucid_err_unreachable: "El addon no ha respondido: revisa el registro del addon y recarga la página."
     },
     pl: {
-      lucid_note: "Lucid loguje się tokenem odświeżania: wklej go albo pobierz poniżej za pomocą konta Lucid. Dodatek przechowuje go we własnym pliku, nigdy w carconnectivity.json. Polecenia zdalne pozostają wyłączone, dopóki pole nie jest zaznaczone.",
+      lucid_note: "Lucid loguje się tokenem odświeżania: wklej go albo pobierz poniżej za pomocą konta Lucid. Dodatek przechowuje go we własnym pliku, nigdy w carconnectivity.json. Polecenia zdalne pozostają wyłączone, dopóki pole nie jest zaznaczone. Najpierw wybierz region konta Lucid: token działa tylko na tym serwerze.",
+      region_us: "Stany Zjednoczone",
+      region_eu: "Europa",
+      region_me: "Bliski Wschód",
+      region_sa: "Arabia Saudyjska",
       lucid_get_token: "Pobierz token odświeżania za pomocą mojego konta Lucid",
       lucid_email: "E-mail konta Lucid",
       lucid_get_button: "Pobierz token",
@@ -776,7 +800,11 @@ I18N.no.skoda_public_api = "Offisiell offentlig Škoda-API: opprett API-nøkkele
       lucid_err_unreachable: "Dodatek nie odpowiedział: sprawdź dziennik dodatku, a następnie odśwież stronę."
     },
     pt: {
-      lucid_note: "A Lucid inicia sessão com um token de atualização: cole-o ou obtenha-o abaixo com a sua conta Lucid. O addon guarda-o num ficheiro próprio, nunca em carconnectivity.json. Os comandos remotos ficam desativados enquanto a caixa não estiver marcada.",
+      lucid_note: "A Lucid inicia sessão com um token de atualização: cole-o ou obtenha-o abaixo com a sua conta Lucid. O addon guarda-o num ficheiro próprio, nunca em carconnectivity.json. Os comandos remotos ficam desativados enquanto a caixa não estiver marcada. Escolha primeiro a região da sua conta Lucid: o token só funciona nesse servidor.",
+      region_us: "Estados Unidos",
+      region_eu: "Europa",
+      region_me: "Médio Oriente",
+      region_sa: "Arábia Saudita",
       lucid_get_token: "Obter o token de atualização com a minha conta Lucid",
       lucid_email: "E-mail da conta Lucid",
       lucid_get_button: "Obter o token",
@@ -792,7 +820,11 @@ I18N.no.skoda_public_api = "Offisiell offentlig Škoda-API: opprett API-nøkkele
       lucid_err_unreachable: "O addon não respondeu: consulte o registo do addon e recarregue a página."
     },
     no: {
-      lucid_note: "Lucid logger inn med et oppdateringstoken: lim det inn, eller hent det nedenfor med Lucid-kontoen din. Tillegget lagrer det i en egen fil, aldri i carconnectivity.json. Fjernkommandoer er av så lenge boksen ikke er krysset av.",
+      lucid_note: "Lucid logger inn med et oppdateringstoken: lim det inn, eller hent det nedenfor med Lucid-kontoen din. Tillegget lagrer det i en egen fil, aldri i carconnectivity.json. Fjernkommandoer er av så lenge boksen ikke er krysset av. Velg først regionen til Lucid-kontoen din: tokenet virker bare på den serveren.",
+      region_us: "USA",
+      region_eu: "Europa",
+      region_me: "Midtøsten",
+      region_sa: "Saudi-Arabia",
       lucid_get_token: "Hent oppdateringstokenet med Lucid-kontoen min",
       lucid_email: "E-post for Lucid-kontoen",
       lucid_get_button: "Hent token",

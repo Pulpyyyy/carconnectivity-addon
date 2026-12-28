@@ -114,6 +114,7 @@ Pour `Tronity` :
 - `VIN` *(facultatif)* : restreint le compte à un seul véhicule.
 
 Pour `Lucid` *(version Edge uniquement)* :
+- `Région (serveur Lucid)` : le serveur Lucid de votre compte (`États-Unis`, `Europe`, `Moyen-Orient`, `Arabie saoudite`). Elle est présélectionnée d'après le pays de Home Assistant. Choisissez-la avant d'obtenir le jeton : un jeton ne fonctionne que sur le serveur qui l'a délivré.
 - `Jeton de rafraîchissement` : ce avec quoi le connecteur Lucid se connecte. Ouvrez **Obtenir le jeton avec mon compte Lucid**, saisissez l'e-mail et le mot de passe de votre compte Lucid, puis cliquez sur **Obtenir le jeton** : l'add-on interroge Lucid une seule fois et remplit le champ. Le mot de passe n'est jamais enregistré. Le jeton est écrit dans son propre fichier, dans `/addon_configs/1b1291d4_carconnectivity-addon-edge/lucid/`, jamais dans `carconnectivity.json`. **Se déconnecter de tous les appareils** dans l'app Lucid le révoque : obtenez-en un nouveau de la même façon. En mode Expert, faites pointer `refresh_token_file` vers votre propre fichier, ailleurs dans ce dossier, contenant `{"refresh_token": "…"}` (noté `/config/<nom>.json` dans la configuration).
 - `Intervalle` *(facultatif, secondes, minimum 60)*, `Intervalle en roulant` *(facultatif, minimum 15, pas plus long que `Intervalle`)*, `Intervalle en veille` *(facultatif, de `Intervalle` jusqu'à 900)*.
 - `VIN masqués` *(facultatif)* : véhicules du compte à ignorer, séparés par des virgules.

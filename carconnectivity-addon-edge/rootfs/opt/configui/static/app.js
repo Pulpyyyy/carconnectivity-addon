@@ -124,12 +124,15 @@ function renderLucidHelper(card, wrap) {
   hint.className = "hint"; hint.textContent = t("lucid_helper_hint");
   box.appendChild(status); box.appendChild(hint);
   for (const ev of ["input", "change"]) box.addEventListener(ev, (e) => e.stopPropagation());
+  // The token is only valid on the Lucid server it was minted on: sign in on
+  // the region selected on this card, the one the connector will use.
+  const regionSel = card.querySelector('.v-field[data-key="region"]');
   go.addEventListener("click", async () => {
     if (!user.value.trim() || !pass.value) { status.textContent = t("lucid_err_missing"); status.className = "hint v-helper-status err"; return; }
     go.disabled = true; status.textContent = t("lucid_signing_in"); status.className = "hint v-helper-status";
     try {
       const r = await fetch("api/lucid/token", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: user.value.trim(), password: pass.value }) });
+        body: JSON.stringify({ username: user.value.trim(), password: pass.value, region: (regionSel && regionSel.value) || "us" }) });
       let res = {};
       try { res = await r.json(); } catch (_) { res = { ok: false, error: "unreachable" }; }
       if (res.ok && res.refresh_token) {
@@ -174,7 +177,21 @@ function renderFields(card, kindValue, data = {}) {
       wrap.appendChild(label);
       continue;
     }
-    label.innerHTML = tField(f.key, f.label) + (f.optional ? ` <span class="hint">${t("optional")}</span>` : "");
+    label.innerHTML = tField(f.key, f.label) + (f.optional && f.type !== "select" ? ` <span class="hint">${t("optional")}</span>` : "");
+    if (f.type === "select") {
+      // One of a fixed list (Lucid region); option labels are translated as
+      // "<field>_<value>" when the language has them.
+      const sel = document.createElement("select");
+      sel.className = "v-field";
+      sel.dataset.key = f.key;
+      fillSelect(sel, (f.options || []).map((o) => {
+        const k = `${f.key}_${o.value}`, tr = t(k);
+        return { value: o.value, label: tr === k ? o.label : tr };
+      }), data[f.key] || f.default || "");
+      label.appendChild(sel);
+      wrap.appendChild(label);
+      continue;
+    }
     if (f.secret) input.type = "password";
     else if (f.type === "number") {
       input.type = "number";
