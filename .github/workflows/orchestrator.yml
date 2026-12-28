@@ -8,6 +8,11 @@ on:
         type: boolean
         default: false
         required: false
+      version:
+        description: 'Release this version (e.g. 0.9.0) instead of the automatic patch bump. Edge always; normal only with "Sync edge to normal". Empty = automatic.'
+        type: string
+        default: ''
+        required: false
 
 jobs:
   update-base:
@@ -19,6 +24,7 @@ jobs:
     uses: ./.github/workflows/update-build.yml
     with:
       addon: carconnectivity-addon-edge
+      version: ${{ inputs.version }}
     secrets: inherit
 
   autotag-edge:
@@ -67,6 +73,10 @@ jobs:
     uses: ./.github/workflows/update-build.yml
     with:
       addon: carconnectivity-addon
+      # The normal add-on takes the requested version only when edge is synced
+      # into it in this run (the stable promotion): otherwise it would cut a
+      # release of unchanged content under a new number.
+      version: ${{ inputs.sync_edge_to_normal && inputs.version || '' }}
     secrets: inherit
 
   autotag-normal:

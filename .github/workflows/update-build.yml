@@ -5,10 +5,19 @@ on:
     branches:
       - dependabot/submodules/**
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Release this version (e.g. 0.9.0) instead of the automatic patch bump, even without a component update. Empty = automatic."
+        required: false
+        type: string
   workflow_call:
     inputs:
       addon:
         description: "Addon to update (e.g. carconnectivity-addon-edge). If empty, updates both."
+        required: false
+        type: string
+      version:
+        description: "Release this version (e.g. 0.9.0) instead of the automatic patch bump, even without a component update. Empty = automatic."
         required: false
         type: string
 
@@ -182,6 +191,29 @@ jobs:
             echo "No update needed."
           fi
 
+      # A version given by hand (e.g. 0.9.0 for a minor release) is a release
+      # request on its own: it is cut even when no component moved. The
+      # automatic bump only adds 1 to the patch of the edge version, so a
+      # minor bump cannot come from it (and both add-ons read the edge version,
+      # so the same input gives both the same number in one pipeline run).
+      - name: Requested version ${{ matrix.addon }}
+        if: ${{ inputs.version != '' }}
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$REQUESTED" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::version must look like 0.9.0, got '$REQUESTED'"; exit 1
+          fi
+          current=$(grep -E '^version:' "carconnectivity-addon-edge/config.yaml" | awk '{print $2}' | sed 's/"//g')
+          lowest=$(printf '%s\n%s\n' "$current" "$REQUESTED" | sort -V | head -1)
+          if [ "$lowest" != "$current" ]; then
+            echo "::error::version $REQUESTED is lower than the current edge version $current"; exit 1
+          fi
+          touch "${{ matrix.addon }}/bot_changelog.md"
+          echo "CHANGES=true" >> $GITHUB_ENV
+          echo "Requested version: $REQUESTED (current edge version: $current)"
+
       - name: Validate pip dependency compatibility
         if: ${{ env.CHANGES == 'true' }}
         run: |
@@ -291,9 +323,13 @@ jobs:
         if: ${{ env.CHANGES == 'true' }}
         run: |
           version=$(grep -E '^version:' "carconnectivity-addon-edge/config.yaml" | awk '{print $2}' | sed 's/"//g')
-          IFS='.' read -r major minor patch <<< "$version"
-          patch=$((patch + 1))
-          new_version="${major}.${minor}.${patch}"
+          if [ -n "${{ inputs.version }}" ]; then
+            new_version="${{ inputs.version }}"
+          else
+            IFS='.' read -r major minor patch <<< "$version"
+            patch=$((patch + 1))
+            new_version="${major}.${minor}.${patch}"
+          fi
 
           sed -i "s/^version: .*/version: $new_version/" "${{ matrix.addon }}/config.yaml"
           echo "Version updated: $version -> $new_version"
