@@ -1,3 +1,17 @@
+## 0.9.0
+
+
+### 🛠️ Fixes & Updates
+
+- **CarConnectivity-connector-volkswagen-na** → v0.4.1
+- **CarConnectivity-connector-vw-eu-data-act** → v0.4.0
+- ✅ **EU Data Act: vehicle position, vehicle state and VW's data catalog** (connector v0.4.0, mikrohard/CarConnectivity-connector-vw-eu-data-act#78 and #79). Vehicles with one main user and no additional users get their position on a data request created after 17 December 2026: the vehicle now appears on the Home Assistant map (its parking position for SEAT and CUPRA). The `Vehicle State` entity switches between `parked` and `ignition_on`, so trips can be recorded. More fields are mapped (climatisation target temperature and zones, maximum AC charge current, energy charged, next charging timer, driving mode). The log now quotes VW's data catalog for fields that are not mapped yet. The read-only warning and the documentation now say that the location only comes for single-user vehicles. Full connector notes: <https://github.com/mikrohard/CarConnectivity-connector-vw-eu-data-act/releases/tag/v0.4.0>
+- ✅ **New brand: Lucid** (connector [epheterson/CarConnectivity-connector-lucid](https://github.com/epheterson/CarConnectivity-connector-lucid) v0.5.0). Pick `Lucid` on a vehicle card. The connector signs in with a refresh token: the configuration page gets it from your Lucid email and password with **Get the refresh token with my Lucid account**, and does not save the password. The token is kept in its own file in the add-on folder, never in `carconnectivity.json`. The card also sets the refresh intervals (normal, while driving, while asleep), the VINs to hide and whether remote commands are allowed (off by default, so the car stays read-only).
+- ✅ **EU Data Act: the vehicle state no longer misses the ignition being switched off** (connector v0.4.0, mikrohard/CarConnectivity-connector-vw-eu-data-act#80). The `Vehicle State` entity could stay at `ignition_on` after the car was parked, which kept a trip open. Full connector notes: <https://github.com/mikrohard/CarConnectivity-connector-vw-eu-data-act/releases/tag/v0.4.0>
+- ✅ **Lucid: choice of the Lucid server region** (connector v0.5.1). The Lucid card has a `Region` field (United States, Europe, Middle East, Saudi Arabia), preselected from your Home Assistant country. **Get the token** signs in on that region, since a token only works on the server it came from.
+
+ --- 
+
 ## 0.8.57
 
 

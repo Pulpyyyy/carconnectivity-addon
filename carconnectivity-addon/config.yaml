@@ -1,5 +1,5 @@
 name: "CarConnectivity Add-on"
-version: 0.8.57
+version: 0.9.0
 slug: "carconnectivity-addon"
 description: "CarConnectivity Add-on based on Till's project (https://github.com/tillsteinbach/CarConnectivity). May be unstable. MQTT required. Includes the in-app configuration page and the read-only EU Data Act connector for Volkswagen, SEAT, Cupra and Bentley (optional for Skoda and Audi), which replaces the VW/SEAT/Cupra connectors blocked since May 2026."
 image: "docker.io/pulpyyyy/carconnectivity-addon-{arch}"
